@@ -15,6 +15,11 @@ def stylesheet(s):
         css=css.replace('</head>',f'<link rel="stylesheet" href="learning.css?v={css_hash}"/></head>')
     return css
 
+def original_stylesheet(s):
+    s=re.sub(r'<link rel="stylesheet" href="discussion-figures\.css\?v=[0-9a-f]+">','',s)
+    css=sha256((ROOT/'discussion-figures.css').read_bytes()).hexdigest()[:12]
+    return s.replace('</head>',f'<link rel="stylesheet" href="discussion-figures.css?v={css}"></head>')
+
 def replace_section(s,ident,body):
     s,n=re.subn(r'<section\b[^>]*id="'+ident+r'".*?</section>',lambda _:body,s,flags=re.S)
     assert n==1,(ident,n)
@@ -28,9 +33,9 @@ def main():
         page=f'''<!doctype html>
 <html lang="{'zh-CN' if zh else 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10182d"><meta name="description" content="{t('Six PQC algorithm families explained with original diagrams: ML-KEM, ML-DSA, SLH-DSA, Falcon/FN-DSA, HQC, LMS/XMSS; mechanisms, implementation boundaries and standards.','六类 PQC 算法原理与原创图解：ML-KEM、ML-DSA、SLH-DSA、Falcon/FN-DSA、HQC、LMS/XMSS；计算流程、实现边界与标准状态。')}"><title>{t('PQC algorithm details','PQC 算法详解')} · Quantum / PQC Atlas</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="guide.css"><link rel="stylesheet" href="learning.css"><script src="language.js"></script><link rel="stylesheet" href="home-navigation.css"></head>
 <body class="guide-page algorithm-page"><nav id="atlas-langbar" aria-label="{t('Site navigation and language selection','站点导航与语言选择')}"><a class="atlas-home-link" href="https://shundazhang.github.io/{"index.zh.html" if zh else ""}">{t('Personal home','返回个人主页')}</a>{langs}</nav>
-<a class="skip" href="#main">{t('Skip to content','跳至正文')}</a><header class="guide-topbar"><a class="guide-brand" href="{home}">Q+ <span>QUANTUM / PQC ATLAS</span></a><a href="{guide}#shor">Shor / Grover ↗</a></header><main id="main"><section class="guide-hero"><span class="eyebrow">PQC / MECHANISMS / IMPLEMENTATION</span><h1>{t('PQC has more than<br>one mathematical foundation','PQC 不止一种<br>数学基础')}</h1><p>{t('For every scheme, identify its public key, private key and transmitted object; follow an input/output diagram and three-step pseudocode, then study the mathematics. LMS and XMSS are explained separately.','每种算法先明确公钥、私钥与传输对象，再沿输入输出图和三步伪代码理解计算过程，最后深入数学原理。LMS 与 XMSS 分别讲解。')}</p><p class="algorithm-review">{t('Standards and linked specifications reviewed 10 December 2026. Equations and diagrams are teaching models, not cryptographic implementations.','标准及所链规范复核于 2026 年 12 月 10 日。公式和图解为教学模型，不是密码实现。')}</p><nav class="guide-jumps" aria-label="{t('On this page','本页目录')}">{''.join(f'<a href="#{ident}">{label}</a>' for ident,label in jumps)}</nav></section>{pqc_body(lang)}</main><footer class="guide-footer"><a href="{home}#standards">← {t('PQC landscape','PQC 全景')}</a><span>{t('Original diagrams · No account or external script required','原创图解 · 无需账号或外部脚本')}</span><a href="{guide}#grover">Grover ↗</a></footer></body></html>'''
+<a class="skip" href="#main">{t('Skip to content','跳至正文')}</a><header class="guide-topbar"><a class="guide-brand" href="{home}">Q+ <span>QUANTUM / PQC ATLAS</span></a><a href="{guide}#shor">Shor / Grover ↗</a></header><main id="main"><section class="guide-hero"><span class="eyebrow">PQC / MECHANISMS / IMPLEMENTATION</span><h1>{t('PQC has more than<br>one mathematical foundation','PQC 不止一种<br>数学基础')}</h1><p>{t('For every scheme, identify its public key, private key and transmitted object; follow an input/output diagram and three-step pseudocode, then study the mathematics. LMS and XMSS are explained separately.','每种算法先明确公钥、私钥与传输对象，再沿输入输出图和三步伪代码理解计算过程，最后深入数学原理。LMS 与 XMSS 分别讲解。')}</p><p class="algorithm-review">{t('Standards and linked specifications reviewed 10 December 2026. Equations and diagrams are teaching models, not cryptographic implementations.','标准及所链规范复核于 2026 年 12 月 10 日。公式和图解为教学模型，不是密码实现。')}</p><nav class="guide-jumps" aria-label="{t('On this page','本页目录')}">{''.join(f'<a href="#{ident}">{label}</a>' for ident,label in jumps)}</nav></section>{pqc_body(lang)}</main><footer class="guide-footer"><a href="{home}#standards">← {t('PQC landscape','PQC 全景')}</a><span>{t('Diagrams · No account or external script required','图解 · 无需账号或外部脚本')}</span><a href="{guide}#grover">Grover ↗</a></footer></body></html>'''
         page=re.sub(r'&(?!#\d+;|#x[0-9a-fA-F]+;|[A-Za-z]+;)', '&amp;',page)
-        (ROOT/detail).write_text(stylesheet(page),encoding='utf-8')
+        (ROOT/detail).write_text(original_stylesheet(stylesheet(page)),encoding='utf-8')
 
         path=ROOT/guide;s=path.read_text()
         s=replace_section(s,'shor',shor_body(lang));s=replace_section(s,'grover',grover_body(lang))
@@ -44,7 +49,7 @@ def main():
         pos=s.index('</a>',s.index('href="#basics"'))+4
         shortcuts=f'<a href="#gates">{t("Gate circuits","量子门电路")}</a><a href="#hardware">{t("Hardware status","量子硬件现状")}</a>'
         s=s[:pos]+mark('links',shortcuts)+s[pos:]
-        s=stylesheet(s)
+        s=original_stylesheet(stylesheet(s))
         if 'src="algorithm-labs.mjs"' not in s:s=s.replace('</head>','<script type="module" src="algorithm-labs.mjs"></script></head>')
         if f'href="{detail}"' not in s:
             s=s.replace('</nav></section>',f'<a href="{detail}">PQC '+t('algorithm details','算法详解')+' ↗</a></nav></section>',1)

@@ -1,9 +1,10 @@
 """Original, bilingual, dependency-free diagrams for PQC and quantum algorithms."""
 from html import escape
 
-def figure(lang,ident,title,body,caption):
+def figure(lang,ident,title,body,caption, *, discussion=False):
     t=lambda en,zh:zh if lang=='zh' else en
-    return f'<figure class="learning-figure" aria-labelledby="{ident}-title"><span class="figure-tag">{t("ORIGINAL VISUAL GUIDE","原创图解")}</span><h3 id="{ident}-title">{title}</h3>{body}<figcaption>{caption}</figcaption></figure>'
+    label = t("DISCUSSION ORIGINALS","对话原图") if discussion else t("SITE VISUAL GUIDE","本站图解")
+    return f'<figure class="learning-figure" aria-labelledby="{ident}-title"><span class="figure-tag">{label}</span><h3 id="{ident}-title">{title}</h3>{body}<figcaption>{caption}</figcaption></figure>'
 
 def node(title,text='',tone=''):
     return f'<div class="learning-node {tone}"><strong>{title}</strong><span>{text}</span></div>'

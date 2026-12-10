@@ -42,3 +42,7 @@ material are reference links, not prerequisites for opening the lessons.
 `python3 -B tests/check_depth.py` checks bilingual structure, links, and the
 arithmetic used in the diagrams. `node --test tests/algorithm-models.test.mjs`
 checks the existing small interactive models.
+
+## Original discussion figures
+
+The 15 SVGs in `assets/discussion/` reproduce original ChatGPT discussion figures. Both language editions use the same artwork, with localized captions and alt text. Click a figure to open the full SVG. Other site-authored diagrams remain in place where there is no matching original.

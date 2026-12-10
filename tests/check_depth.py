@@ -6,6 +6,7 @@ from hashlib import sha256
 from html.parser import HTMLParser
 from pathlib import Path
 import math
+import re
 import subprocess
 from urllib.parse import unquote, urlsplit
 
@@ -46,7 +47,7 @@ for name, page in pages.items():
 
 for base, ids, fig_count in [
     ('quantum-guide', ['gates','hardware','shor-fourier','shor-rsa-ecc','grover-aes-hash','shor-demo','grover-demo'],5),
-    ('pqc-algorithms',['kem-vs-exchange','mlkem-worked','mldsa-worked','slh-trace','falcon-coset','hqc-decoding','lms-walkthrough'],10)
+    ('pqc-algorithms',['kem-vs-exchange','mlkem-worked','mldsa-worked','slh-trace','falcon-coset','hqc-decoding','lms-walkthrough'],12)
 ]:
     en, zh = [pages[base+s+'.html'] for s in ('','.zh')]
     assert set(ids) <= set(en.ids) & set(zh.ids)
@@ -55,6 +56,23 @@ for base, ids, fig_count in [
         src = (ROOT/(base+s+'.html')).read_text()
         assert not any(x in src for x in ('chatgpt-conversation://','/Users/','<foreignObject','2026_10_12.pdf'))
     print(f'PASS: {base} EN/中文 share {fig_count} new labeled figures and all target anchors')
+
+# Every original ships locally, as a full-size link and an image in both languages.
+assets = sorted(ROOT.glob('assets/discussion/*.svg'))
+assert len(assets) == 15
+for svg in assets:
+    rel = svg.relative_to(ROOT).as_posix()
+    ref = rel + '?v=' + sha256(svg.read_bytes()).hexdigest()[:12]
+    pages_with_original = [p for p in ROOT.glob('*.html')
+                           if '<img src="' + ref + '"' in p.read_text()]
+    assert pages_with_original, rel
+    for p in pages_with_original:
+        twin = p.name.replace('.zh.html', '.html') if p.name.endswith('.zh.html') else p.stem+'.zh.html'
+        src = p.read_text()
+        assert f'<a href="{ref}" target="_blank"' in src
+        assert f'<img src="{ref}"' in (ROOT/twin).read_text()
+        assert re.search(r'<link rel="stylesheet" href="discussion-figures.css\?v=[a-f0-9]{12}">',src)
+print(f'PASS: {len(assets)} source SVGs linked in both languages with hashed local URLs')
 
 # HZH |0> = |1>; compare amplitudes, not just a displayed probability.
 H = lambda a,b: ((a+b)/math.sqrt(2), (a-b)/math.sqrt(2))

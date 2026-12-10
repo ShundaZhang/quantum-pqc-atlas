@@ -1,6 +1,7 @@
 """Bilingual additions: gate circuits, hardware evidence, Shor and Grover."""
 from html import escape
-from learning_diagrams import figure, flow, svgframe
+from learning_diagrams import figure, flow
+from discussion_figures import original_gallery
 
 def helpers(lang):
     # Deferred import keeps the extension independent of the build entry point.
@@ -16,21 +17,25 @@ def link(label, url):
 def visual(lang, ident, title, nodes, caption):
     return figure(lang, ident, title, flow([(escape(a),escape(b),c) for a,b,c in nodes]),escape(caption))
 
+def original_figure(lang, ident, title, caption, *assets):
+    return figure(lang,ident,title,original_gallery(lang,*assets),escape(caption),discussion=True)
+
 def gate_figure(lang):
     t,*_=helpers(lang)
-    def box(x,y,label):
-        return f'<g class="svg-node"><rect x="{x-32}" y="{y-24}" width="64" height="48" rx="8"/><text x="{x}" y="{y+6}" text-anchor="middle">{label}</text></g>'
-    def label(x,y,body):
-        return f'<text x="{x}" y="{y}" class="svg-small">{escape(body)}</text>'
-    body=''.join(f'<path d="M73 {y}H610" class="circuit-wire"/>' for y in (86,209,269))
-    body+=label(14,28,t('A. Interference: the sign becomes a different outcome','A. 干涉：相对负号改变测量结果'))
-    body+=label(15,91,'|0⟩')+box(134,86,'H')+box(254,86,'Z')+box(374,86,'H')+box(520,86,'M')+label(626,91,'1')
-    body+=label(173,70,'|+⟩')+label(292,70,'|−⟩')+label(412,70,'|1⟩')
-    body+=label(14,156,t('B. Entanglement: one wire controls another','B. 纠缠：一条线控制另一条线'))
-    body+=label(15,214,'q₀ |0⟩')+label(15,274,'q₁ |0⟩')+box(134,209,'H')
-    body+='<path d="M330 209V269" class="circuit-control"/><circle cx="330" cy="209" r="7" fill="#245e70"/><circle cx="330" cy="269" r="15" fill="#fff" stroke="#245e70" stroke-width="2"/><path d="M315 269H345M330 254V284" class="circuit-control"/>'
-    body+=box(520,209,'M')+box(520,269,'M')+label(626,214,'00 / 11')+label(375,319,'(|00⟩ + |11⟩)/√2')
-    return svgframe(lang,'depth-gates',t('Read the circuit from left to right','从左到右读线路'),body,t('Adapted from the discussion’s H, Z, CNOT and Bell diagrams. M measures in the computational basis. Each Bell outcome shown has probability ½.','改绘自讨论中的 H、Z、CNOT 与 Bell 图。M 表示计算基测量；图中的两个 Bell 结果各有 ½ 概率。'),'0 0 700 334')
+    return original_figure(lang,'depth-gates',t('Read the gate diagrams from the discussion','按对话原图读量子门'),
+      t('Z changes relative phase, CNOT acts conditionally, and the H + CNOT circuit prepares a Bell pair.',
+        'Z 改变相对相位，CNOT 是受控门，H + CNOT 线路制备 Bell 对。'),
+      ('gate-z-phase',t('Z: same probabilities, different relative phase','Z 门：概率相同，相对相位不同'),
+       t('The two amplitudes start positive; Z flips the |1⟩ amplitude but leaves computational-basis probabilities unchanged.',
+         '两个振幅起初为正；Z 将 |1⟩ 的振幅变号，但不改变计算基测量概率。')),
+      ('gate-cnot',t('CNOT: separate control and target','CNOT：分清控制位与目标位'),
+       t('The first wire carries a unchanged; the second carries a XOR b.','第一条线的 a 不变，第二条线得到 a 异或 b。')),
+      ('gate-bell',t('Bell pair circuit','Bell 对线路'),
+       t('H first creates a superposition on the top wire; CNOT correlates it with the bottom wire.',
+         'H 先让上方比特进入叠加，CNOT 再使上下两条线产生关联。')),
+      ('bloch-sphere',t('Bloch sphere: a pure qubit','Bloch 球：纯态量子比特'),
+       t('θ and φ express the amplitude ratio and relative phase; an overall phase is not shown.',
+         'θ 与 φ 表达振幅比例及相对相位；整体相位不体现在球面上。')))
 
 def gates(lang):
     t,p,m,table=helpers(lang)
@@ -78,15 +83,20 @@ def shor_depth(lang):
     spectrum='<div class="depth-spectrum" role="img" aria-label="'+t('Q equals 32; four equally high peaks at 0, 8, 16, 24','Q 等于 32；0、8、16、24 四个等高峰')+'">'
     spectrum+=''.join(f'<div><span></span><b>{k}</b><small>¼</small></div>' for k in (0,8,16,24))+'</div>'
     note=t('The periodic comb becomes regularly spaced peaks, not a readout of all modular powers. The diagram uses an exact-divisor teaching case.','等间距的梳状序列变为等间距峰，不是一次读出所有模幂。图中选用周期整除寄存器长度的教学例子。')
-    calc=figure(lang,'depth-fourier',t('From residue pattern to Fourier peaks','从模幂余数序列到傅里叶峰'),state+spectrum,note)
-    ecc=''
-    for a in range(5):
-        for b in range(5):
-            highlight=(a+2*b)%5==1
-            ecc+=f'<span class="{"point-on" if highlight else "point-off"}">{(a+2*b)%5}</span>'
-    ecc=figure(lang,'depth-ecd-grid',t('Equal outputs lie on parallel classes','相同输出落在平行的等值类上'),
-       '<div class="depth-grid-label">a ↓ &nbsp; b →</div><div class="depth-grid" role="img" aria-label="'+t('Five by five table of a plus 2b mod 5; class 1 highlighted','a 加 2b 模 5 的五乘五表，高亮等值类 1')+'">'+ecc+'</div>',
-       t('Order-5 teaching group, d=2; cells contain (a+2b) mod 5, not elliptic-curve point coordinates. The highlighted points share one group element.','阶为 5、d=2 的教学群；格子填写 (a+2b) mod 5，不是椭圆曲线点坐标。高亮格对应同一个群元素。'))
+    calc=figure(lang,'depth-fourier',t('From residue pattern to Fourier peaks','从模幂余数序列到傅里叶峰'),
+        original_gallery(lang,('fourier-time-frequency',t('From time to frequency','从时域看频域'),
+            t('The original schematic shows a change of basis. In the QFT example below the plotted spikes are probabilities of outcomes, not a full classical readout of amplitudes.',
+              '对话原图示意基的转换。下面 QFT 算例的峰对应测量概率，不表示能把量子振幅完整读出来。')))+
+        '<p class="depth-figure-note">'+t('Site calculation · Q=32:','本站算例 · Q=32：')+'</p>'+state+spectrum,note)
+    ecc=original_figure(lang,'depth-ecd-grid',t('RSA factoring and ECC discrete logarithms','RSA 因子分解与 ECC 离散对数'),
+      t('The original diagrams show the classical factor step and the shared Fourier idea. They do not say RSA and ECC have the same resource cost.',
+        '原图分别给出经典求因子步骤和共同的傅里叶思路，不意味着 RSA 与 ECC 的运算资源相同。'),
+      ('shor-factor-15',t('N = 15: from order to factors','N = 15：从阶到因子'),
+       t('With a=2 and order 4, factoring 2⁴−1 gives candidates 3 and 5; both are checked against N.',
+         '底数 a=2、阶为 4，分解 2⁴−1 得到 3 与 5，再用 gcd 对 N 检查。')),
+      ('shor-rsa-ecc',t('Same Fourier idea, different problems','共同傅里叶思路，不同难题'),
+       t('RSA uses a one-dimensional order, while ECDLP uses a hidden relation in two registers.',
+         'RSA 一侧求一维周期，ECDLP 一侧从双寄存器中采样隐藏关系。')))
     return '<div class="depth-block">'+heading(t('What the Fourier transform sees','傅里叶变换究竟“看见”什么'),'shor-fourier')+p(t(
       'A classical loop can find r by enumerating modular powers until 1 returns. The difference is scaling: a scan can take r steps, while Shor uses polynomial-size reversible arithmetic, interference and classical reconstruction. This comparison is with order scanning, not a claim that the best classical factoring algorithm is trial division.',
       '普通计算机也可以逐项算模幂，等 1 再出现就找到 r。差别在规模：逐项扫描可能要 r 步，而 Shor 用多项式规模的可逆运算、干涉和经典重建。这是在区别求阶方法，不是在说最好的经典分解算法是试除法。'))+calc+p(t(
@@ -105,11 +115,15 @@ def grover_depth(lang):
     t,p,m,table=helpers(lang)
     return '<div class="depth-block">'+heading(t('What an oracle actually costs','Oracle 到底要做什么'),'grover-aes-hash')+p(t(
       'The oracle is a reversible implementation of a yes/no predicate, not a database containing the key. Compute a predicate into a work register, apply a conditional phase, then uncompute the workspace. Otherwise leftover garbage stays entangled with the candidate register and the ideal diffusion step need not behave as claimed.',
-      'Oracle 是“是否匹配”判定的可逆实现，不是装着正确密钥的数据库。先把判定算进工作寄存器，按结果翻转相位，再反算清理工作区；否则残留信息与候选寄存器纠缠，理想的扩散步骤就不一定按预期工作。'))+visual(lang,'depth-oracle',t('Compute → phase mark → uncompute','计算 → 相位标记 → 反算清理'),[
-      (t('Evaluate a candidate','计算候选'),t('AES(key, known plaintext) or H(candidate)','AES(候选密钥, 已知明文) 或 H(候选消息)'),''),
-      (t('Compare to the target','和目标比较'),t('Flip the phase only for a match','只有匹配项的振幅变号'),'accent'),
-      (t('Clean the workspace','还原工作区'),t('Reverse the computation so amplitudes can interfere','反算清理工作区，让候选振幅可以干涉'),'')],
-      t('Redrawn from the discussion’s AES predicate figure. A sign change alone changes no measurement probabilities; diffusion is essential.','改绘自讨论中的 AES 判定图。单独变号并不改变测量概率，还要做扩散。'))+m('aᵢ after diffusion = 2·mean(a) − aᵢ\nθ = arcsin(√(M/N));   P(success after j rounds) = sin²((2j+1)θ)')+p(t(
+      'Oracle 是“是否匹配”判定的可逆实现，不是装着正确密钥的数据库。先把判定算进工作寄存器，按结果翻转相位，再反算清理工作区；否则残留信息与候选寄存器纠缠，理想的扩散步骤就不一定按预期工作。'))+original_figure(lang,'depth-oracle',t('Phase marking and diffusion in the original diagrams','原图：相位标记与扩散'),
+      t('The Oracle figure shows the logical predicate. A reversible implementation also uncomputes temporary state. The rotation view applies to one marked item among eight.',
+        'Oracle 原图画的是逻辑判定；真正的可逆线路还要反算清理工作区。右图以八个候选中只有一个匹配为例。'),
+      ('grover-aes-oracle',t('AES candidate check','AES 候选检验'),
+       t('Compare the computed ciphertext with the known ciphertext; only a match acquires a negative sign.',
+         '把候选密钥算出的密文与已知密文比较；只给匹配项的振幅加负号。')),
+      ('grover-amplitude-rotation',t('Two reflections rotate the state','两次反射使状态旋转'),
+       t('A phase flip followed by diffusion moves the state toward the marked direction. Measurement probabilities use squared amplitudes.',
+         '相位翻转及扩散使状态朝标记方向转动；测量概率由振幅模方给出。')))+m('aᵢ after diffusion = 2·mean(a) − aᵢ\nθ = arcsin(√(M/N));   P(success after j rounds) = sin²((2j+1)θ)')+p(t(
       'If one of eight candidates is marked, the first round raises success from 1/8 to 25/32, not 100%. More rounds can overshoot. For M marked items, the ideal query cost is O(√(N/M)); the candidate must still be checked after measurement.',
       '若八个候选只有一个被标记，一轮把成功率从 1/8 提升到 25/32，并非必然成功。迭代过多会越过峰值。M 个候选匹配时，理想查询次数为 O(√(N/M))；测量后仍需验证。'))+table(
       [t('Target','目标'),t('Predicate or problem','判定或问题'),t('Idealized query scaling','理想查询量级')],
