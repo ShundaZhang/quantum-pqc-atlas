@@ -39,7 +39,7 @@ SPECS={
  'ml-dsa':('FIPS 204 · §§5–7','https://csrc.nist.gov/pubs/fips/204/final'),
  'slh-dsa':('FIPS 205 · §§9–10','https://csrc.nist.gov/pubs/fips/205/final'),
  'fn-dsa':('Falcon v1.2 · §§3.4, 3.8–3.10','https://falcon-sign.info/falcon.pdf'),
- 'hqc':('HQC 2026-10-12 · §§3.6–3.7','https://pqc-hqc.org/doc/hqc_specifications_2026_10_12.pdf'),
+ 'hqc':('HQC v5.1 (2026-11-09) · §§3.6–3.7','https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf'),
  'lms':('RFC 8554 · §§4–5','https://www.rfc-editor.org/rfc/rfc8554'),
  'xmss':('RFC 8391 · §§4.1, 4.2','https://www.rfc-editor.org/rfc/rfc8391')}
 
@@ -166,7 +166,7 @@ return ||(s₁, s₂)||² ≤ bound''')]
   note=t('The Gaussian sampler is a specified randomized trapdoor algorithm, not deterministic nearest-point rounding. FIPS 206 remains in development: these Falcon salt and encoding details must not be presented as a finalized FN-DSA wire format.','高斯采样器是规定的随机陷门算法，不是确定性最近点舍入。FIPS 206 仍在制定中，不能将这里的 Falcon 盐值和编码细节标成已定稿的 FN-DSA 传输格式。')
  elif ident=='hqc':
   name='HQC';public='ek = (seed_PKE.ek, s)';private='dk = seed_KEM (32 bytes)';wire='c_KEM = (u, v, salt)'
-  lead=t('In the 2026-10-12 project specification, the stored KEM private key is a 32-byte master seed. Decapsulation expands it to recreate the PKE keys and rejection secret. Saying “the private key is y” describes only one expanded internal role, not this KEM’s stored key format.','在 2026-10-12 项目规范中，KEM 保存的私钥是 32 字节主种子。解封时展开它，重新生成 PKE 密钥及拒绝秘密。“私钥就是 y”只描述一个展开后的内部角色，不是这个 KEM 的存储密钥格式。')
+  lead=t('In the v5.1 (2026-11-09) project specification, the stored KEM private key is a 32-byte master seed. Decapsulation expands it to recreate the PKE keys and rejection secret. Saying “the private key is y” describes only one expanded internal role, not this KEM’s stored key format.','在 v5.1 (2026-11-09) 项目规范中，KEM 保存的私钥是 32 字节主种子。解封时展开它，重新生成 PKE 密钥及拒绝秘密。“私钥就是 y”只描述一个展开后的内部角色，不是这个 KEM 的存储密钥格式。')
   rows=[(pub,public,t('The public seed regenerates dense h; the public syndrome-like vector s=x+hy is sent explicitly.','公开种子重建稠密 h，公开关系向量 s=x+hy 则显式传输。')),(sec,'dk = seed_KEM; expanded: seed_PKE.dk, y, x, rejectSecret',t('A master-seed XOF stream supplies seed_PKE first, then rejectSecret. I(seed_PKE) gives the PKE secret/public seeds, from which x,y,h are derived.','主种子的 XOF 流先给出 seed_PKE，再给出 rejectSecret；I(seed_PKE) 产生 PKE 秘密/公开种子，再据此派生 x、y、h。')),(ct,'c_KEM = ((u,v), salt)',t('u and v are the PKE ciphertext; salt is public and binds encapsulation derivation. No digital-signature tag is added.','u、v 是 PKE 密文，salt 公开并参与封装派生；不额外附加数字签名标签。')),(key,'K = 32 bytes; m has parameter-dependent length',t('G splits into shared key K and encryption coins θ. K is retained locally. The specification’s rejection-secret symbol is not a signature.','G 的输出拆为共享密钥 K 与加密随机性 θ，K 留在本地。规范中拒绝秘密使用的符号并不表示签名。'))]
   ops=[('KeyGen',t('HQC parameter set and secure randomness','HQC 参数组与安全随机源'),'(ek, dk)', '''seed_KEM ← RandomBytes(32)
 stream ← XOF.Init(seed_KEM)

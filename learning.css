@@ -8,3 +8,31 @@
 /* Structured keys and signatures, with native disclosure controls for pseudocode. */
 .pqc-reading-key{border-left:4px solid #73995a;background:#edf3e4;padding:23px 25px;margin-bottom:32px;max-width:1120px}.pqc-reading-key h3,.pqc-protocol>h3,.pqc-operations>h3{font-size:24px;line-height:1.5;margin:0 0 15px}.pqc-reading-key p,.pqc-protocol>p,.pqc-operations>p{font-size:15px;line-height:1.9;color:#34435b;max-width:1050px}.pqc-protocol{margin-bottom:38px;scroll-margin-top:65px}.pqc-key-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.pqc-object-transfer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:25px}.pqc-object-transfer>.learning-node:not(:last-child):after{content:'→';position:absolute;right:-20px;top:calc(50% - 12px);color:#376b76;font-size:18px}.pqc-key-pair .learning-node>span,.pqc-object-transfer .learning-node>span{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;line-height:1.85}.learning-node.artifact{background:#e9e8f4;border-color:#b3afd0}.object-table .algorithm-table{min-width:690px}.object-table th{width:21%}.object-table code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.pqc-operations{max-width:1120px;margin:28px 0}.pqc-operation{border:1px solid #c7d6ce;background:#fff;border-radius:5px;margin:12px 0;scroll-margin-top:60px}.pqc-operation summary{cursor:pointer;padding:15px 20px;color:#214d45;font-size:15px;font-weight:750;line-height:1.5}.pqc-operation[open] summary{border-bottom:1px solid #d5dfd9;background:#edf3e7}.pqc-operation summary:focus-visible{outline:3px solid #6b55ff;outline-offset:3px}.operation-io{display:grid;grid-template-columns:55px minmax(0,1fr);gap:8px 14px;margin:18px 20px;font-size:13px;line-height:1.7}.operation-io dt{font-weight:750;color:#41645b}.operation-io dd{margin:0;overflow-wrap:anywhere}.pqc-operation pre{margin:0;padding:21px 23px;background:#142537;color:#e7f0eb;border-radius:0 0 4px 4px;overflow:auto;font:13px/1.9 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4}.pqc-operation pre code{font:inherit;white-space:pre}.pqc-operation pre:focus-visible{outline:3px solid #6b55ff;outline-offset:3px}.pqc-protocol+.pqc-protocol{border-top:1px solid #c7d6ce;padding-top:35px}
 @media(max-width:700px){.pqc-key-pair,.pqc-object-transfer{grid-template-columns:1fr}.pqc-object-transfer{gap:26px}.pqc-object-transfer>.learning-node:not(:last-child):after{content:'↓';top:auto;bottom:-25px;right:calc(50% - 7px)}.pqc-reading-key{padding:19px 17px}.pqc-reading-key h3,.pqc-protocol>h3,.pqc-operations>h3{font-size:21px}.pqc-operation summary{padding:13px 15px}.operation-io{margin:15px;grid-template-columns:44px minmax(0,1fr)}.pqc-operation pre{padding:18px 15px;font-size:12px}}
+
+/* Worked examples and discussion-derived teaching figures. */
+.depth-block{max-width:1120px;margin-top:34px;padding-top:6px;border-top:1px solid #c7d6ce;min-width:0}
+.depth-block h3{margin:22px 0 12px;line-height:1.38}
+.depth-block p{overflow-wrap:anywhere}
+.depth-block [id],#gates{scroll-margin-top:64px}
+.depth-period,.depth-spectrum{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;text-align:center}
+.depth-period .residue{padding:7px 2px;border:1px solid #b8cbd0;border-radius:6px;background:#edf2f6}
+.depth-period .r1{background:#e6f0da}.depth-period .r2{background:#fff0dd}.depth-period .r3{background:#ece4f3}
+.depth-period small,.depth-period b,.depth-spectrum b,.depth-spectrum small{display:block;white-space:nowrap;color:#274452}
+.depth-spectrum{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:18px;border-bottom:1px solid #b8cbd0;padding-bottom:8px}
+.depth-spectrum span{display:block;width:42%;max-width:84px;height:55px;margin:8px auto;background:#6f9a68;border-radius:4px 4px 0 0}
+.depth-grid-label{font:700 14px/2 ui-monospace,monospace;color:#274452}
+.depth-grid{width:min(100%,285px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center}
+.depth-grid span{background:#edf2f6;color:#284b58;padding:6px;border:1px solid #b8cbd0;border-radius:4px}
+.depth-grid .point-on{background:#d7edbe;border-color:#6a9057;font-weight:800}
+@media(max-width:510px){.depth-period{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Fit the complete new diagrams on small screens; keep text captions below. */
+.learning-figure[aria-labelledby="depth-gates-title"] .wide-diagram,
+.learning-figure[aria-labelledby="depth-lms-path-title"] .wide-diagram{min-width:0}
+.learning-figure[aria-labelledby="depth-lms-path-title"] .wide-diagram{max-width:730px;margin-inline:auto}
+html .learning-figure[aria-labelledby="depth-gates-title"] .diagram-scroll::before,
+html .learning-figure[aria-labelledby="depth-lms-path-title"] .diagram-scroll::before{display:none}
+@media(max-width:540px){
+  .learning-figure[aria-labelledby="depth-gates-title"] .svg-node text{font-size:23px}
+  .learning-figure[aria-labelledby="depth-gates-title"] .svg-small{font-size:20px}
+  .learning-figure[aria-labelledby="depth-lms-path-title"] .svg-node text{font-size:22px}
+}

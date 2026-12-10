@@ -26,3 +26,19 @@ Build the additions with `python3 -B build_learning.py` (standard library only).
 ## Explicit key and output structures
 
 Each of ML-KEM, ML-DSA, SLH-DSA, Falcon, HQC, LMS and XMSS now has its own public/private/output diagram, field-by-field table and KeyGen plus two-operation pseudocode. LMS and XMSS are separate subsections with their own state and signature formats. The 21 pseudocode operations use native disclosure controls: KeyGen is initially open, and encapsulation/signing plus decapsulation/verification can be expanded. Pseudocode is pedagogical and keeps specification-defined encodings, validation, domain separation and helper routines explicit.
+
+## Illustrated deep dive — 2026-12-10
+
+The English and Chinese editions now include gate circuits (including HZH
+interference), a sourced hardware evidence table, a Fourier comb and
+two-dimensional ECDLP illustration, a clearer Grover AES/hash comparison,
+worked examples for each PQC family, and an RFC 8554 LMS/LM-OTS walkthrough.
+Selected diagram layouts were redrawn from recent learning discussions;
+no private conversation IDs, messages or attachments are needed to build.
+Internal figures and models are served locally. External papers and vendor
+material are reference links, not prerequisites for opening the lessons.
+
+`python3 -B build_learning.py` regenerates the updated pages.
+`python3 -B tests/check_depth.py` checks bilingual structure, links, and the
+arithmetic used in the diagrams. `node --test tests/algorithm-models.test.mjs`
+checks the existing small interactive models.

@@ -1,0 +1,108 @@
+"""Worked explanations layered onto the existing key/operation reference."""
+from learning_diagrams import svgframe
+from quantum_depth import helpers, heading, visual, link
+
+def detail(lang, ident):
+    t,p,m,table=helpers(lang)
+    if ident=='landscape':
+        body=heading(t('Follow the secret through the protocol','沿着共享秘密看协议'),'kem-vs-exchange')
+        body+=visual(lang,'depth-kem',t('Encapsulation is not bulk encryption','封装不是批量加密'),[
+            (t('Receiver: KeyGen','接收方：KeyGen'),t('Publish authenticated ek; keep dk private','认证后发布 ek；保密 dk'),''),
+            (t('Sender: Encaps(ek)','发送方：Encaps(ek)'),t('Generate (c,K); transmit c, not K','生成 (c,K)，只发送 c，不发送 K'),'accent'),
+            (t('Receiver: Decaps(dk,c)','接收方：Decaps(dk,c)'),t('Recover K; the protocol derives traffic keys','恢复 K，由协议派生流量密钥'),'')],
+            t('In ECDH each party supplies a public share. A KEM has an encapsulator and a decapsulator. Neither primitive alone authenticates the peer.','ECDH 中双方都提供公开份额；KEM 则分封装方与解封装方。两者单独使用都不保证对端身份。'))
+        body+=p(t('Use a protocol-defined transcript, authentication and key derivation. A hybrid KEM must use the protocol’s specified combiner, not an improvised concatenation or fallback. For signatures, the message is authenticated rather than encrypted.','由具体协议定义会话记录、认证和密钥派生。混合 KEM 要用协议规定的组合方式，不能随意拼接或回退。签名认证的是消息，并不加密消息。'))
+        body+='<p class="algorithm-references">'+link('NIST SP 800-227', 'https://csrc.nist.gov/pubs/sp/800/227/final')+' · '+link('RFC 9958','https://datatracker.ietf.org/doc/html/rfc9958')+'</p>'
+    elif ident=='ml-kem':
+        body=heading(t('Worked example: what cancels, what survives','手算例：消掉什么、剩下什么'),'mlkem-worked')
+        body+=m('Toy Z₁₇ (scalars, not ML-KEM parameters):\nA=5, s=2, e=1 → t=11\nr=3, e₁=1, e₂=0, Encode(1)=8\nu=16;  v=11·3+0+8 ≡ 7\nv−su ≡ 7−32 ≡ 9 = 8 + 1    (mod 17)')
+        body+=p(t('The large term A·s·r is in both quantities and cancels. The residual is e·r+e₂−s·e₁=1, so 9 still decodes to the neighborhood of 8 rather than 0. Real ML-KEM uses polynomial vectors, exact rounding and compression, with carefully chosen distributions; this scalar example does not establish correctness or security of the standard.',
+          '大项 A·s·r 同时出现在两边，被相减消掉。残差 e·r+e₂−s·e₁=1，所以 9 仍在 8 附近，而不是 0 附近。实际 ML-KEM 用多项式向量、精确定义的舍入压缩及采样分布；标量例子不能证明标准的正确性或安全性。'))
+        body+=visual(lang,'depth-mlkem',t('A ciphertext is tested by reconstructing it','用重构密文来检查收到的密文'),[
+          (t('Recover m′','恢复 m′'),t('Use the internal decryption operation','用内部解密运算'),''),
+          (t('Reconstruct c′','重构 c′'),t('Regenerate encryption coins from m′ and the encapsulation-key hash','从 m′ 和封装公钥摘要重建加密随机材料'),'accent'),
+          (t('Choose the secret','选择共享秘密'),t('If c=c′ use the candidate key; otherwise implicitly select J(z∥c)','若 c=c′ 用候选密钥，否则隐式选用 J(z∥c)'),'caution')],
+          t('This is for correctly formed inputs reaching the internal decapsulator; external input checks still apply. No validity oracle should be exposed by branching or timing.','适用于已通过外部输入检查、进入内部解封装的输入；分支或时序不能泄露密文是否通过检查。'))
+    elif ident=='ml-dsa':
+        body=heading(t('Why the verifier needs high bits, not the secret','为什么验证者需要高位，不需要私钥'),'mldsa-worked')
+        body+=m('Unrounded scalar example (not an ML-DSA parameter set):\nA=7, s₁=2, s₂=1 → t=15\ny=4, c=1 → w=28, z=6\nAz−ct = 42−15 = 27 = w−1')
+        body+=visual(lang,'depth-mldsa',t('The challenge must match the reconstructed commitment','用恢复的承诺重新算出同一个挑战'),[
+          (t('Signer commits','签名者先承诺'),t('w=Ay; hash the message digest and high bits to get a challenge seed','w=Ay；对消息摘要与高位哈希，得到挑战种子'),''),
+          (t('Signer responds','签名者再响应'),t('z=y+c·s₁; reject out-of-bounds candidates and transmit a hint','z=y+c·s₁；拒绝超界候选，并传输 hint'),'accent'),
+          (t('Verifier reconstructs','验证者重构'),t('Use t₁ and the hint to recover high bits; check norms, encoding and challenge','使用 t₁ 与 hint 恢复高位；检查范数、编码及挑战值'),'')],
+          t('In the actual scheme the public key holds the rounded t₁, not the full t in the arithmetic illustration.','实际方案公钥包含舍入后的 t₁，不是手算例里的完整 t。'))
+        body+=p(t('A small change from 28 to 27 need not preserve a high-bit bucket near its boundary. The construction uses specified rejection bounds and hints to deal with the actual decomposition, and rejection sampling limits statistical leakage about the secret. Hints are not truncated private keys.','28 到 27 看似只差 1，但恰逢分桶边界时高位可能变掉。真实构造用规定的拒绝边界和 hint 处理分解，拒绝采样还控制关于秘密的统计泄漏。hint 不是截断私钥。'))
+    elif ident=='slh-dsa':
+        body=heading(t('Trace one signature through the hypertree','沿着超树验完一份签名'),'slh-trace')
+        body+=visual(lang,'depth-slh',t('Each recovered root becomes the next message','每层恢复的根成为上一层的待认证消息'),[
+          ('R + H_msg',t('Hash the message and public context; split the result into FORS digest, tree and leaf index','哈希消息与公开上下文，拆出 FORS 摘要、树索引和叶索引'),''),
+          ('FORS',t('Recover one selected leaf per tree, climb its path and compress the recovered roots','每棵小树恢复一个选定叶，沿路径算根，再压缩所有根'),'accent'),
+          ('Hypertree',t('Recover WOTS+ public key from the child value, climb the layer, repeat until PK.root','由子层值恢复 WOTS+ 公钥，沿树上行，逐层重复直至 PK.root'),'')],
+          t('The verifier consumes signatures and sibling nodes; it never receives the private seeds.','验证者只读取签名材料和兄弟节点，从来不接收私有种子。'))
+        body+=p(t('Do not confuse FORS with WOTS+: FORS selects leaves from several small trees; WOTS+ uses chain positions to authenticate a fixed-length value. Addresses and the public seed separate hash uses. The digest-derived selection replaces a durable counter, but it does not license intentional reuse of one-time secrets or ignoring parameter limits.','不要把 FORS 和 WOTS+ 混淆：FORS 在多棵小树中选叶；WOTS+ 用哈希链位置认证定长值。地址与公开种子分离不同哈希调用。由摘要选位置取代了持久化计数器，但不代表可故意重用一次性秘密或忽略参数限制。'))
+        body+='<p class="algorithm-references">'+link(t('SP 800-230 initial draft: separate limited-use parameter work','SP 800-230 初稿：独立的受限用途参数工作'),'https://csrc.nist.gov/pubs/sp/800/230/ipd')+'</p>'
+    elif ident=='fn-dsa':
+        body=heading(t('A public equation is easy; a short solution is not','满足公开等式容易，找到短解不容易'),'falcon-coset')
+        body+=visual(lang,'depth-falcon',t('A lattice coset, with a shortness requirement','格陪集加上一道“短”的约束'),[
+          (t('Hash to a target','哈希成目标'),t('Salt and message define a point c','随机盐和消息确定目标 c'),''),
+          (t('Sample near the origin','在原点附近采样'),t('The private NTRU basis enables sampling a short representative of the target coset','私有 NTRU 基允许在目标陪集中采样短代表元'),'accent'),
+          (t('Verify without the basis','不需要私有基即可验证'),t('Reconstruct the missing component from h and c; check the joint norm','用 h、c 恢复另一分量，再检查联合范数'),'')],
+          t('A valid signature is a suitably distributed short solution, not just any solution and not necessarily the closest point.','有效签名是符合分布要求的短解，不是任意解，也不要求精确最近点。'))
+        body+=p(t('The pair (c,0) trivially satisfies the congruence but will generally violate the norm bound when represented by centered coefficients. A small trapdoor basis enables Gaussian sampling; rounding to one deterministic nearest point instead is not equivalent and can expose information about that basis. Treat Falcon submission encodings separately from future FN-DSA encodings.','(c,0) 显然满足同余式，但用中心化系数表示后通常过不了范数检查。短陷门基让高斯采样可行；简单取确定性的最近点并不等价，还可能暴露基的信息。Falcon 提交版本的编码不能当作未来 FN-DSA 编码。'))
+    elif ident=='hqc':
+        body=heading(t('Where algebra stops and error correction starts','代数消元之后，纠错从哪里开始'),'hqc-decoding')
+        body+=visual(lang,'depth-hqc',t('Read the receiver in reverse coding order','接收方按编码的反序处理'),[
+          (t('Cancel the mask','消掉大掩码'),t('v ⊕ T(u·y) leaves a codeword plus sparse residual error','v ⊕ T(u·y) 留下码字和残余低重量错误'),''),
+          (t('Inner then outer decode','先内码，后外码'),t('Repeated Reed–Muller decoder estimates symbols; Reed–Solomon corrects symbol errors','重复 Reed–Muller 内码估计符号，再由 Reed–Solomon 外码纠正符号错'),'accent'),
+          (t('Check the KEM binding','校验封装绑定'),t('Use the recovered message and salt to reconstruct the ciphertext; implicitly reject an invalid result','用恢复的消息与盐重构密文，对不匹配结果作隐式拒绝'),'')],
+          t('The outer and inner codes are public. The secret controls how noisy the decoder’s input is, not which decoding algorithm it runs.','外码和内码都是公开的；秘密影响解码器输入的噪声，而不是解码算法本身。'))
+        body+=p(t('Think of the residual as bit flips, not coefficients that are numerically small: in a binary ring, 1+1=0. Residuals can overlap and cancel, but the error budget is probabilistic. This is distinct from noise rounding in ML-KEM and from encrypting with a secret error-correcting code.','把残差看作位翻转，不是数值较小的系数：二元环里 1+1=0。残余错误可能重叠抵消，但错误预算仍是概率性的。它既不同于 ML-KEM 的噪声舍入，也不是用秘密纠错码做加密。'))
+    elif ident=='stateful':
+        return lms(lang)
+    else:
+        return ''
+    return '<div class="depth-block">'+body+'</div>'
+
+def lms(lang):
+    t,p,m,table=helpers(lang)
+    body=heading(t('LMS in depth: sign one message, then prove where the key belongs','LMS 详解：先用一把一次性钥匙签名，再证明它属于这棵树'),'lms-walkthrough')
+    body+=p(t('Think of the trusted LMS root as a commitment to a whole book of numbered LM-OTS public keys. Each message consumes one page q. LM-OTS authenticates the message; the Merkle path connects that page’s reconstructed public key to the root.', '把可信 LMS 根想成对一本“编号公钥册”的承诺：每签一条消息就用掉一页 q。LM-OTS 负责认证消息，Merkle 路径则把重建的这一页公钥连到根。'))
+    body+=visual(lang,'depth-lms-layers',t('Two cryptographic jobs, one signature','一份签名，两项密码学任务'),[
+        (t('Key generation','生成密钥'),t('For each q, hash secret chain seeds to endpoints and aggregate them into the LM-OTS public hash Kq','对每个 q，将秘密链种子哈希到终点，汇总成 LM-OTS 公钥摘要 Kq'),''),
+        (t('Signing at q','用第 q 个叶签名'),t('Reserve q permanently; hash the message with C and reveal selected chain positions','持久化预留 q；用 C 随机化消息摘要，公开各链的指定中间值'),'accent'),
+        (t('Verify back to the root','向上验证到根'),t('Finish every chain, reconstruct Kq and fold the authentication path in order','补完所有链，重建 Kq，再按顺序折叠认证路径'),'')],
+        t('The verifier needs the trusted LMS public key, the message and the signature, but no signer counter or secret seed.','验证需要可信 LMS 公钥、消息与签名，不需要签名者计数器或秘密种子。'))
+    body+=heading(t('1. LM-OTS keys: many short hash chains','1. LM-OTS 密钥：多条短哈希链'))
+    body+=p(t('For one leaf, the LM-OTS secret is p independent n-byte chain starters x[i] (often derived from a unique seed in an approved implementation). I is the public 16-byte tree identifier. q identifies the leaf, i the chain, and j the step. The public-key value Kq is a single hash of all endpoints with a separate domain tag, not the collection of private starters.','对某个叶子，LM-OTS 私钥是 p 个 n 字节的秘密链起点 x[i]（实现可按规范从种子派生）。I 是公开的 16 字节树标识，q 标识叶，i 标识链，j 标识步。公钥值 Kq 是在不同域标签下对全部链终点的汇总哈希，不是私密起点的集合。'))
+    body+=m('chain[i,0] = x[i]\nchain[i,j+1] = H(I ∥ u32(q) ∥ u16(i) ∥ u8(j) ∥ chain[i,j])\nKq = H(I ∥ u32(q) ∥ u16(D_PBLC) ∥ chain[0,2ʷ−1] ∥ … ∥ chain[p−1,2ʷ−1])')
+    body+=heading(t('2. Turn the digest into chain positions','2. 将摘要拆成各条链的位置'))
+    body+=m('Q = H(I ∥ u32(q) ∥ u16(D_MESG) ∥ C ∥ message)\nchecksum = (Σᵢ[(2ʷ−1) − digitᵢ(Q)]) << ls\na[i] = coef(Q ∥ u16(checksum), i, w)\ny[i] = chain[i,a[i]]\nLM-OTS signature = u32(ots_type) ∥ C ∥ y[0] ∥ … ∥ y[p−1]')
+    body+=p(t('C is a public, unpredictable n-byte randomizer generated by the signer and copied into the signature. It is salt-like in that it changes the digest input; it is neither a password KDF, a secret, nor a replacement for q. I, q and domain tags separate contexts. The checksum matters because hashing only moves forward: raising any digest digit without decreasing another forces the checksum integer down, meaning at least one checksum digit must move backwards.',
+         'C 是签名者产生的不可预测 n 字节随机化因子，随签名公开。它像盐一样改变摘要输入，但不是密码口令 KDF，不需保密，也不能替代 q。I、q 和域标签分离上下文。校验和很重要：链只能向前算；如果仅增大某些摘要数位，不降低任何数位，校验和整数就会下降，即至少一个校验和数位必须退回。'))
+    body+=visual(lang,'depth-lmots-chain',t('One of 67 chains in the w=4 example','w=4 例子的 67 条链之一'),[
+      ('0 → 1 → 2',t('Start at secret x[0]; take steps 0, 1, 2','从秘密 x[0] 开始，执行第 0、1、2 步'),''),
+      ('3',t('Publish only y[0] at position 3','只公开位于位置 3 的 y[0]'),'accent'),
+      ('4 → … → 15',t('Continue with steps 3 through 14 to recover the endpoint','用第 3 到 14 步继续，恢复终点'),'')],
+      t('Each chain chooses its own cut point. Hash position 3 is reached after three applications; the verifier then makes 12 more.','每条链各自选位置。位置 3 要哈希三次到达；验证者再算 12 次。'))
+    body+=p(t('Exact arithmetic illustration: for LMOTS_SHA256_N32_W4, w=4, n=32, there are 64 digest digits and 3 checksum digits (p=67, ls=4). Suppose Q is 0x3A followed by 31 zero bytes, purely to make the sum easy to verify. The first two chain positions are 3 and 10. The checksum sum is 64×15−(3+10)=947=0x3B3; the encoded checksum is 0x3B30 and contributes digits 3,11,3. This Q is a teaching input, not a message/hash test vector.',
+         '精确算术示例：LMOTS_SHA256_N32_W4 的 w=4、n=32，共 64 个摘要数位加 3 个校验和数位（p=67，ls=4）。假设教学摘要 Q 为 0x3A 后跟 31 个零字节；前两条链的位置为 3 和 10。校验和求和为 64×15−(3+10)=947=0x3B3，编码后为 0x3B30，取出数位 3、11、3。这个 Q 是算术输入，不是消息哈希测试向量。'))
+    body+=heading(t('3. Authenticate the LM-OTS key under an LMS root','3. 用 LMS 根认证这把 LM-OTS 公钥'))
+    body+=m('r = 2ʰ + q\nT[r] = H(I ∥ u32(r) ∥ u16(D_LEAF) ∥ Kq)\nT[parent] = H(I ∥ u32(parent) ∥ u16(D_INTR) ∥ T[left] ∥ T[right])\nLMS public key = u32(lms_type) ∥ u32(ots_type) ∥ I ∥ T[1]\nLMS signature = u32(q) ∥ LMOTS_signature ∥ u32(lms_type) ∥ path[0…h−1]')
+    body+=p(t('The verifier computes Q again, finishes each chain from y[i] to its endpoint and reconstructs candidate Kq. It hashes that into the leaf, then folds the sibling nodes upward, using r parity to place left and right correctly. Compare the final candidate with trusted T[1]. For h=5 and q=2, r=34; sibling indices in signature order are 35,16,9,5,3. Check typecodes, lengths and leaf bounds before using the path.',
+        '验证者重新计算 Q，把每条链从 y[i] 补到终点，恢复候选 Kq。再算叶哈希，一层层折叠兄弟节点，按 r 的奇偶决定左右顺序；最后与可信 T[1] 比较。h=5、q=2 时，从 r=34 开始，签名里兄弟节点编号依次为 35、16、9、5、3。先校验类型码、长度和 q 范围，再处理路径。'))
+    tree='<path class="circuit-wire" d="M342 236L438 163L320 91 M545 236L438 163 M192 163L320 91" /><path class="circuit-wire" stroke-dasharray="4 4" d="M320 91L410 37" />'
+    for x,y,n,tone in [(342,236,34,'accent'),(545,236,35,'caution'),(438,163,17,'accent'),(192,163,16,'caution'),(320,91,8,'accent'),(410,37,1,'accent')]:
+        tree+=f'<g class="svg-node {tone}"><rect x="{x-40}" y="{y-19}" width="80" height="38" rx="6"/><text x="{x}" y="{y+5}" text-anchor="middle">T[{n}]</text></g>'
+    body+=svgframe(lang,'depth-lms-path',t('From leaf 34 back to the trusted root','从叶 34 一路验到可信根'),tree,
+      t('Green nodes are recovered; amber nodes come from the signature. First hash children (T[34], T[35]); then (T[16], T[17]). Three levels from T[8] to T[1] are condensed. Sibling order is not always current first.','绿色节点由验证者恢复，橙色节点取自签名。先对 (T[34], T[35]) 算父节点，再处理 (T[16], T[17])。T[8] 至 T[1] 的三层已折叠，并非总把当前节点放在前面。'),'132 10 477 254')
+    body+=p(t('With LMS_SHA256_M32_H5 and LMOTS_SHA256_N32_W4, the public key is 56 bytes, LM-OTS signature is 2,180 bytes, and the whole LMS signature is 2,348 bytes (4+2,180+4+5×32). The tree has 32 signing slots. These sizes do not include HSS or protocol framing.','以 LMS_SHA256_M32_H5 与 LMOTS_SHA256_N32_W4 为例：公钥 56 字节，LM-OTS 签名 2,180 字节，完整 LMS 签名 2,348 字节（4+2,180+4+5×32），一棵树有 32 个签名槽。不包含 HSS 和协议封装。'))
+    body+=heading(t('4. Treat signing state like a non-replayable allocation','4. 把签名状态当作不可重放的分配记录'))
+    body+=visual(lang,'depth-lms-state',t('A backup of the secret is not a safe backup of the counter','备份了私钥，不代表计数器也能安全恢复'),[
+      (t('Reserve the next q','持久化预留 q'),t('Atomically advance state before releasing a signature; exclude concurrent use','签名输出前原子推进状态，排除并发重用'),'accent'),
+      (t('Crash after reservation','预留后崩溃'),t('Burning a slot is safer than risking reuse','宁可消耗掉这个槽，也不要冒重用风险'),''),
+      (t('Old snapshot restored','恢复了旧快照'),t('Do not resume signing with a potentially reused q; fail closed or rekey','不能用可能已用过的 q 继续签名；应拒绝或换密钥'),'caution')],
+      t('Adapted from the discussion’s rollback diagram. A different C does not make reuse of an LM-OTS key safe.','改绘自讨论中的状态回滚图。换一个 C 也不能让同一 LM-OTS 密钥重用变安全。'))
+    body+=p(t('HSS uses a parent LMS tree to sign the public keys of child LMS trees. The signature carries the chain to the bottom tree, then the message signature. This permits rotation of child trees but does not remove state from any signer. XMSS uses WOTS+ and its own addressing/state rules; it is not LMS wire-compatible. SLH-DSA instead uses digest-driven selection and a different construction without a durable next-leaf counter.',
+      'HSS 用上层 LMS 树签下层树的公钥。签名携带一路认证到最底层的材料，再附消息签名。这样可以换子树，但各签名者仍要维护状态。XMSS 用 WOTS+ 与自己的寻址、状态规则，编码不与 LMS 互通。SLH-DSA 使用摘要驱动选位和不同构造，不需持久化下个叶子计数器。'))
+    body+='<p class="algorithm-references">'+link('RFC 8554 §4–6, Appendix F', 'https://www.rfc-editor.org/rfc/rfc8554.html#section-4')+' · '+link('NIST SP 800-208','https://csrc.nist.gov/pubs/sp/800/208/final')+'</p>'
+    return '<div class="depth-block">'+body+'</div>'
