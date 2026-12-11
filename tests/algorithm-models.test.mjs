@@ -8,12 +8,18 @@ test('four-item example reaches its unique target after one complete iteration',
   assert.deepEqual(groverState(4,1).amplitudes,[1,0,0,0]);
 });
 test('iterated vectors remain normalized and agree with the independent rotation formula',()=>{
-  for(const N of [4,16,64])for(let k=0;k<=12;k++){
+  for(const N of [4,8,16,64])for(let k=0;k<=12;k++){
     const state=groverState(N,k);
     close(state.probabilities.reduce((a,b)=>a+b,0),1);
     close(state.probabilities[0],Math.sin((2*k+1)*Math.asin(1/Math.sqrt(N)))**2);
     assert.deepEqual(groverState(N,k,true).probabilities,state.probabilities);
   }
+});
+test('eight-item chart amplifies the target to 25/32 after one round',()=>{
+  const a=groverState(8,1);
+  close(a.amplitudes[0],2.5/Math.sqrt(8));
+  for(const v of a.amplitudes.slice(1))close(v,0.5/Math.sqrt(8));
+  close(a.probabilities[0],25/32);
 });
 test('overshooting the first peak reduces success',()=>{
   assert.ok(groverState(16,3).probabilities[0]>groverState(16,4).probabilities[0]);

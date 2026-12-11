@@ -9,3 +9,33 @@
 .discussion-original-caption p{margin:5px 0 0;line-height:1.6;font-size:14px}
 .discussion-originals>small{grid-column:1/-1;color:#526871;font-size:13px}
 @media(max-width:690px){.discussion-originals.discussion-original-paired{grid-template-columns:minmax(0,1fr)}.discussion-original-panel img{max-height:none}}
+
+/* Read the diagram, then unfold only the math you need. */
+.lesson-more{margin:18px 0;padding:12px 16px;border:1px solid #b8cccb;border-radius:8px;background:#f1f7f7;color:#193945}
+.lesson-more summary{font-weight:700;cursor:pointer;padding:3px 0}
+.lesson-more summary:focus-visible{outline:2px solid #266d84;outline-offset:3px}
+.lesson-residues,.chain-steps{display:grid;gap:5px;grid-template-columns:repeat(8,minmax(0,1fr));margin:8px 0 20px}
+.lesson-residues span,.chain-steps span{min-width:0;text-align:center;border-radius:5px;background:#e7eeef;color:#263e49;padding:7px 0;font-variant-numeric:tabular-nums}
+.lesson-residues small,.lesson-residues b{display:block}
+.lesson-residues .res-1,.lesson-residues .lit,.lesson-square .lit{background:#1b6577;color:white;font-weight:700}
+.lesson-residues .res-2{background:#dbeeff}.lesson-residues .res-4{background:#e6e0f9}.lesson-residues .res-8{background:#ffebd2}
+.lesson-grid-pair,.amp-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:15px 0}
+.amp-panels{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lesson-grid-panel,.amp-panel,.chain-row{min-width:0;padding:12px;background:#fff;border:1px solid #c6d4d6;border-radius:8px;color:#233c47}
+.lesson-square{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-width:225px;margin:10px auto}
+.lesson-square span{display:grid;place-items:center;aspect-ratio:1;background:#ebf2f3;border-radius:4px}
+.amp-chart{height:105px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;position:relative;margin:8px 0}
+.amp-chart:before{content:"";position:absolute;left:0;right:0;top:62%;height:1px;background:#728a92}
+.amp-chart>span{position:relative;display:grid}
+.amp-chart small{position:absolute;bottom:0;left:0;right:0;text-align:center;color:#48616e;font-size:10px}
+.amp-chart i{position:absolute;left:15%;right:15%;height:var(--h);background:#51899b;border-radius:3px}
+.amp-chart .pos{bottom:38%}.amp-chart .neg{top:62%}.amp-chart .target i{background:#ad5520}
+.chain-row{margin:10px 0}
+.chain-steps{grid-template-columns:repeat(16,minmax(0,1fr));margin:10px 0 0}
+.chain-steps .before{background:#d8eaff;color:#15416b}.chain-steps .released{background:#ffe0b7;color:#763502;font-weight:700;box-shadow:inset 0 0 0 1px #9f5009}
+.chain-steps .after{background:#dbeee2;color:#145239}
+@media(max-width:690px){.lesson-grid-pair,.amp-panels{grid-template-columns:minmax(0,1fr)}.chain-steps{grid-template-columns:repeat(8,minmax(0,1fr))}}
+
+/* Deep links must clear the sticky language bar. */
+:is(.depth-block,.algorithm-section,.learning-figure,.algorithm-demo) :is(h2,h3)[id],
+.guide-page :is(.algorithm-demo,.depth-block,.algorithm-section)[id]{scroll-margin-top:60px}

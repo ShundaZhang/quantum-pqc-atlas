@@ -46,15 +46,15 @@ for name, page in pages.items():
             assert unquote(u.fragment) in pages[target_name].ids, (name, target)
 
 for base, ids, fig_count in [
-    ('quantum-guide', ['gates','hardware','shor-fourier','shor-rsa-ecc','grover-aes-hash','shor-demo','grover-demo'],5),
-    ('pqc-algorithms',['kem-vs-exchange','mlkem-worked','mldsa-worked','slh-trace','falcon-coset','hqc-decoding','lms-walkthrough'],12)
+    ('quantum-guide', ['gates','hardware','hardware-evidence','hardware-budget','shor-fourier','shor-rsa-ecc','grover-aes-hash','shor-demo','grover-demo'],10),
+    ('pqc-algorithms',['kem-vs-exchange','mlkem-worked','mldsa-worked','slh-trace','falcon-coset','hqc-decoding','lms-walkthrough','lms-cost'],13)
 ]:
     en, zh = [pages[base+s+'.html'] for s in ('','.zh')]
     assert set(ids) <= set(en.ids) & set(zh.ids)
     assert en.figures == zh.figures and len(en.figures) == fig_count
     for s in ('','.zh'):
         src = (ROOT/(base+s+'.html')).read_text()
-        assert not any(x in src for x in ('chatgpt-conversation://','/Users/','<foreignObject','2026_10_12.pdf'))
+        assert not any(x in src for x in ('chatgpt-conversation://','ChatGPT','对话原图','DISCUSSION ORIGINALS','/Users/','<foreignObject','2026_10_12.pdf'))
     print(f'PASS: {base} EN/中文 share {fig_count} new labeled figures and all target anchors')
 
 # Every original ships locally, as a full-size link and an image in both languages.
@@ -84,6 +84,9 @@ assert [pow(2,j,15) for j in range(8)] == [1,2,4,8]*2
 spectrum = [abs(sum(cmath.exp(-2j*math.pi*k*x/32) for x in range(0,32,4)))**2/(32*8) for k in range(32)]
 assert [k for k,p in enumerate(spectrum) if p > 1e-12] == [0,8,16,24]
 assert all(abs(spectrum[k]-F(1,4)) < 1e-12 for k in [0,8,16,24])
+spectrum256 = [abs(sum(cmath.exp(-2j*math.pi*k*x/256) for x in range(0,256,4)))**2/(256*64) for k in range(256)]
+assert [k for k,p in enumerate(spectrum256) if p > 1e-12] == [0,64,128,192]
+assert all(abs(spectrum256[k]-F(1,4)) < 1e-12 for k in [0,64,128,192])
 
 coset = [(a,b) for a in range(5) for b in range(5) if (a+2*b)%5 == 1]
 peaks = [(u,v) for u in range(5) for v in range(5) if abs(sum(
@@ -101,6 +104,10 @@ assert 7*(4+1*2) - 1*(7*2+1) == 27
 digits = [3,10]+[0]*62
 cs = sum(15-d for d in digits)<<4
 assert cs == 0x3B30 and [cs>>n&15 for n in (12,8,4)] == [3,11,3]
+steps = sum(digits) + sum(cs>>n&15 for n in (12,8,4))
+assert steps == 30 and 67*15-steps == 975
+assert 32*67*16*32 == 1_097_728 and 32*34*256*32 == 8_912_896
+assert (2*32-1)*32 == 2_016
 r=32+2
 assert [(r>>j)^1 for j in range(5)] == [35,16,9,5,3]
 assert 4+4+16+32 == 56

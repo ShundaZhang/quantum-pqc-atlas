@@ -1,6 +1,6 @@
 // Small exact teaching models. No network access or quantum hardware connection.
 export function groverState(N, k, extraOracle=false) {
-  if (![4,16,64].includes(N) || !Number.isInteger(k) || k<0 || k>12) throw new RangeError('Teaching model bounds');
+  if (![4,8,16,64].includes(N) || !Number.isInteger(k) || k<0 || k>12) throw new RangeError('Teaching model bounds');
   let amplitudes=Array(N).fill(1/Math.sqrt(N));
   for (let step=0; step<k; step++) {
     amplitudes[0]*=-1;
@@ -41,7 +41,7 @@ if(typeof document!=='undefined') {
   if(size) {
     const iterations=document.getElementById('grover-iterations');
     const oracle=document.getElementById('grover-oracle');
-    const percent=value=>`${(value*100).toFixed(2)}%`;
+    const percent=value=>`${(value*100).toFixed(3)}%`;
     function render() {
       const N=Number(size.value), k=Number(iterations.value);
       const state=groverState(N,k,oracle.checked);

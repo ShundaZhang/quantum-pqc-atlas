@@ -29,7 +29,7 @@ def main():
     for lang in ('en','zh'):
         t=translator(lang);zh=lang=='zh';home=href('index',lang);guide=href('quantum-guide',lang);detail=href('pqc-algorithms',lang)
         langs=''.join(f'<a data-atlas-lang="{code}" href="{href("pqc-algorithms",code)}" '+('aria-current="page"' if code==lang else '')+'>'+label+'</a>' for code,label in [('en','EN'),('zh','中文')])
-        jumps=[('landscape',t('Overview','全景')),('ml-kem','ML-KEM'),('ml-dsa','ML-DSA'),('slh-dsa','SLH-DSA'),('fn-dsa','FN-DSA / Falcon'),('hqc','HQC'),('stateful','LMS / XMSS'),('lms-walkthrough',t('LMS walkthrough','LMS 逐步详解')),('comparison',t('Implementation review','实现审查'))]
+        jumps=[('landscape',t('Overview','全景')),('ml-kem','ML-KEM'),('ml-dsa','ML-DSA'),('slh-dsa','SLH-DSA'),('fn-dsa','FN-DSA / Falcon'),('hqc','HQC'),('stateful','LMS / XMSS'),('lms-walkthrough',t('LMS walkthrough','LMS 逐步详解')),('lms-cost',t('LMS performance','LMS 耗时与缓存')),('comparison',t('Implementation review','实现审查'))]
         page=f'''<!doctype html>
 <html lang="{'zh-CN' if zh else 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10182d"><meta name="description" content="{t('Six PQC algorithm families explained with original diagrams: ML-KEM, ML-DSA, SLH-DSA, Falcon/FN-DSA, HQC, LMS/XMSS; mechanisms, implementation boundaries and standards.','六类 PQC 算法原理与原创图解：ML-KEM、ML-DSA、SLH-DSA、Falcon/FN-DSA、HQC、LMS/XMSS；计算流程、实现边界与标准状态。')}"><title>{t('PQC algorithm details','PQC 算法详解')} · Quantum / PQC Atlas</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="guide.css"><link rel="stylesheet" href="learning.css"><script src="language.js"></script><link rel="stylesheet" href="home-navigation.css"></head>
 <body class="guide-page algorithm-page"><nav id="atlas-langbar" aria-label="{t('Site navigation and language selection','站点导航与语言选择')}"><a class="atlas-home-link" href="https://shundazhang.github.io/{"index.zh.html" if zh else ""}">{t('Personal home','返回个人主页')}</a>{langs}</nav>
@@ -50,7 +50,12 @@ def main():
         shortcuts=f'<a href="#gates">{t("Gate circuits","量子门电路")}</a><a href="#hardware">{t("Hardware status","量子硬件现状")}</a>'
         s=s[:pos]+mark('links',shortcuts)+s[pos:]
         s=original_stylesheet(stylesheet(s))
-        if 'src="algorithm-labs.mjs"' not in s:s=s.replace('</head>','<script type="module" src="algorithm-labs.mjs"></script></head>')
+        module_hash=sha256((ROOT/'algorithm-labs.mjs').read_bytes()).hexdigest()[:12]
+        module_tag=f'<script type="module" src="algorithm-labs.mjs?v={module_hash}"></script>'
+        if re.search(r'<script type="module" src="algorithm-labs\.mjs(?:\?v=[0-9a-f]+)?"></script>',s):
+            s=re.sub(r'<script type="module" src="algorithm-labs\.mjs(?:\?v=[0-9a-f]+)?"></script>',module_tag,s)
+        else:
+            s=s.replace('</head>',module_tag+'</head>')
         if f'href="{detail}"' not in s:
             s=s.replace('</nav></section>',f'<a href="{detail}">PQC '+t('algorithm details','算法详解')+' ↗</a></nav></section>',1)
         # Fix broken ket characters in the earlier English translation without changing the circuit.
@@ -65,8 +70,10 @@ def main():
             pos=s.index(target)
             last=s.rfind('</section>',0,pos)
             s=s[:last]+marker+f'<p class="guide-next"><a href="{detail}">'+t('Read all six PQC families: Falcon, HQC and stateful hash signatures included ↗','继续阅读六类 PQC 算法：包括 Falcon、HQC 与有状态哈希签名 ↗')+'</a></p>'+s[last:]
-        if 'Shor / Grover / PQC · 2026.11.05' not in s:
-            s=s.replace('</footer>','<span>Shor / Grover / PQC · 2026.11.05</span></footer>')
+        update='Shor / Grover / PQC · 2026.12.11'
+        s=s.replace('Shor / Grover / PQC · 2026.11.05',update)
+        if update not in s:
+            s=s.replace('</footer>',f'<span>{update}</span></footer>')
         s=re.sub(r'&(?!#\d+;|#x[0-9a-fA-F]+;|[A-Za-z]+;)', '&amp;',s)
         path.write_text(s,encoding='utf-8')
 
