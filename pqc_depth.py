@@ -34,14 +34,8 @@ def detail(lang, ident):
           t('In the actual scheme the public key holds the rounded t₁, not the full t in the arithmetic illustration.','实际方案公钥包含舍入后的 t₁，不是手算例里的完整 t。'))
         body+=p(t('A small change from 28 to 27 need not preserve a high-bit bucket near its boundary. The construction uses specified rejection bounds and hints to deal with the actual decomposition, and rejection sampling limits statistical leakage about the secret. Hints are not truncated private keys.','28 到 27 看似只差 1，但恰逢分桶边界时高位可能变掉。真实构造用规定的拒绝边界和 hint 处理分解，拒绝采样还控制关于秘密的统计泄漏。hint 不是截断私钥。'))
     elif ident=='slh-dsa':
-        body=heading(t('Trace one signature through the hypertree','沿着超树验完一份签名'),'slh-trace')
-        body+=visual(lang,'depth-slh',t('Each recovered root becomes the next message','每层恢复的根成为上一层的待认证消息'),[
-          ('R + H_msg',t('Hash the message and public context; split the result into FORS digest, tree and leaf index','哈希消息与公开上下文，拆出 FORS 摘要、树索引和叶索引'),''),
-          ('FORS',t('Recover one selected leaf per tree, climb its path and compress the recovered roots','每棵小树恢复一个选定叶，沿路径算根，再压缩所有根'),'accent'),
-          ('Hypertree',t('Recover WOTS+ public key from the child value, climb the layer, repeat until PK.root','由子层值恢复 WOTS+ 公钥，沿树上行，逐层重复直至 PK.root'),'')],
-          t('The verifier consumes signatures and sibling nodes; it never receives the private seeds.','验证者只读取签名材料和兄弟节点，从来不接收私有种子。'))
-        body+=p(t('Do not confuse FORS with WOTS+: FORS selects leaves from several small trees; WOTS+ uses chain positions to authenticate a fixed-length value. Addresses and the public seed separate hash uses. The digest-derived selection replaces a durable counter, but it does not license intentional reuse of one-time secrets or ignoring parameter limits.','不要把 FORS 和 WOTS+ 混淆：FORS 在多棵小树中选叶；WOTS+ 用哈希链位置认证定长值。地址与公开种子分离不同哈希调用。由摘要选位置取代了持久化计数器，但不代表可故意重用一次性秘密或忽略参数限制。'))
-        body+='<p class="algorithm-references">'+link(t('SP 800-230 initial draft: separate limited-use parameter work','SP 800-230 初稿：独立的受限用途参数工作'),'https://csrc.nist.gov/pubs/sp/800/230/ipd')+'</p>'
+        from slh_lesson import lesson
+        return lesson(lang)
     elif ident=='fn-dsa':
         body=heading(t('A public equation is easy; a short solution is not','满足公开等式容易，找到短解不容易'),'falcon-coset')
         body+=visual(lang,'depth-falcon',t('A lattice coset, with a shortness requirement','格陪集加上一道“短”的约束'),[
@@ -121,6 +115,7 @@ def lms(lang):
          '签名接口不需要推进持久化的下一叶索引。')))
     body+=p(t('HSS uses a parent LMS tree to sign the public keys of child LMS trees. The signature carries the chain to the bottom tree, then the message signature. This permits rotation of child trees but does not remove state from any signer. XMSS uses WOTS+ and its own addressing/state rules; it is not LMS wire-compatible. SLH-DSA instead uses digest-driven selection and a different construction without a durable next-leaf counter.',
       'HSS 用上层 LMS 树签下层树的公钥。签名携带一路认证到最底层的材料，再附消息签名。这样可以换子树，但各签名者仍要维护状态。XMSS 用 WOTS+ 与自己的寻址、状态规则，编码不与 LMS 互通。SLH-DSA 使用摘要驱动选位和不同构造，不需持久化下个叶子计数器。'))
+    body+='<p class="algorithm-references">'+link(t('Compare this state model with SLH-DSA','对照 SLH-DSA 的无状态设计'),'#slh-vs-lms')+'</p>'
     body+='<p class="algorithm-references">'+link('RFC 8554 §4–6, Appendix F', 'https://www.rfc-editor.org/rfc/rfc8554.html#section-4')+' · '+link('NIST SP 800-208','https://csrc.nist.gov/pubs/sp/800/208/final')+'</p>'
     return '<div class="depth-block">'+body+'</div>'
 

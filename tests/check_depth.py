@@ -6,11 +6,14 @@ from hashlib import sha256
 from html.parser import HTMLParser
 from pathlib import Path
 import math
+import sys
 import re
 import subprocess
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from slh_lesson import PARAMS, TOY_FORS, digest_layout, path_siblings, signature_parts, wots_len
 
 class Page(HTMLParser):
     def __init__(self, path):
@@ -47,7 +50,7 @@ for name, page in pages.items():
 
 for base, ids, fig_count in [
     ('quantum-guide', ['gates','hardware','hardware-evidence','hardware-budget','shor-fourier','shor-rsa-ecc','grover-aes-hash','shor-demo','grover-demo'],10),
-    ('pqc-algorithms',['kem-vs-exchange','mlkem-worked','mldsa-worked','slh-trace','falcon-coset','hqc-decoding','lms-walkthrough','lms-cost'],13)
+    ('pqc-algorithms',['kem-vs-exchange','mlkem-worked','mldsa-worked','slh-trace','slh-fors','slh-hypertree','slh-state','slh-parameters','slh-vs-lms','interface-slh-dsa','falcon-coset','hqc-decoding','lms-walkthrough','lms-cost'],18)
 ]:
     en, zh = [pages[base+s+'.html'] for s in ('','.zh')]
     assert set(ids) <= set(en.ids) & set(zh.ids)
@@ -112,6 +115,31 @@ r=32+2
 assert [(r>>j)^1 for j in range(5)] == [35,16,9,5,3]
 assert 4+4+16+32 == 56
 assert 4+4+32+67*32+4+5*32 == 2348
+
+# SLH-DSA FIPS 205 Table 2. Recompute amounts, addressing and path order.
+assert [sum(signature_parts(n,h,d,a,k)) for _,n,h,d,a,k,_ in PARAMS] == [7856,17088,16224,35664,29792,49856]
+assert [sum(size for _,size in digest_layout(h,d,a,k)) for _,n,h,d,a,k,_ in PARAMS] == [30,34,39,42,47,49]
+assert digest_layout(63,7,12,14)==[(168,21),(54,7),(9,2)]
+assert signature_parts(16,63,7,12,14)==(16,2912,3920,1008)
+assert tuple(wots_len(n) for n in (16,24,32)) == (35,51,67)
+assert 14*(1<<12)==57344 and 14*((1<<13)-1)==114674
+assert ((1<<12)+100)^1==4197
+assert [path_siblings(i,j,2) for i,j in enumerate(TOY_FORS)]==[(0,1),(7,2),(10,4)]
+assert path_siblings(1,100,12)[0]==4197
+# For every FORS leaf, its sibling at each height remains inside its own tree's address range.
+for i in range(14):
+    for j in (0,1,100,4095):
+        for z,sibling in enumerate(path_siblings(i,j,12)):
+            assert i<<(12-z) <= sibling < (i+1)<<(12-z)
+            assert sibling//2 == ((i<<(12-z))+(j>>z))//2
+assert 12+32*(67+1)+32*20==2828
+assert 12+32*(34+1)+32*20==1772
+assert (2**63*35*16*16)//(2**70)==70
+for suffix in ('','.zh'):
+    page=(ROOT/('pqc-algorithms'+suffix+'.html')).read_text()
+    assert '53,248–57,343' in page and '7,856 B' in page and '4,196' in page
+    assert '<path class="slh-branch"' in page
+print('PASS: SLH-DSA digest split, all parameter sizes, FORS index/sibling arithmetic and LMS comparisons')
 
 def hashes():
     return {p.name:sha256(p.read_bytes()).hexdigest() for p in ROOT.glob('*.html')}

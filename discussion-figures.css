@@ -39,3 +39,22 @@
 /* Deep links must clear the sticky language bar. */
 :is(.depth-block,.algorithm-section,.learning-figure,.algorithm-demo) :is(h2,h3)[id],
 .guide-page :is(.algorithm-demo,.depth-block,.algorithm-section)[id]{scroll-margin-top:60px}
+
+/* Hash-signature lessons: one panel per tree and distinctly colored byte fields. */
+.slh-tiles,.slh-forest{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:.85rem 0}
+.slh-tiles>div,.slh-tree{min-width:0;border:1px solid #cad8dc;border-radius:8px;padding:.8rem;background:#f0f5f7;color:#223747;overflow-wrap:anywhere}
+.slh-tiles small,.slh-tree small{display:block;color:inherit;line-height:1.4;margin-top:.32rem}
+.slh-tiles .slh-fors-tone{background:#ffecd5;border-color:#d6a46b;color:#6a390b}
+.slh-tiles .slh-ht-tone{background:#deeeff;border-color:#a4bfdb;color:#204868}
+.slh-tiles .slh-path-tone{background:#e4f2e8;border-color:#acc4b5;color:#265440}
+.slh-tiles.slh-ranges{grid-template-columns:repeat(7,minmax(0,1fr))}
+.slh-ranges small{font-variant-numeric:tabular-nums}
+.slh-tiles.slh-size{grid-template-columns:repeat(4,minmax(0,1fr))}
+.slh-tree svg{width:100%;height:auto;max-width:230px;display:block;margin:.3rem auto}
+.slh-tree svg text{font:10px system-ui,sans-serif;fill:#365166}
+.slh-branch{fill:none;stroke:#8599a4;stroke-width:1.5}
+.slh-tree circle{stroke:#fff;stroke-width:1.2}
+.slh-tree .on-path{fill:#2d7658}.slh-tree .sibling{fill:#2c619e}.slh-tree .leaf-picked{fill:#bd5b18}.slh-tree .idle{fill:#a1adb5}
+.slh-merge{margin:.65rem 0;text-align:center;font-weight:650;color:#315e6d}
+@media(max-width:900px){.slh-tiles.slh-ranges{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:630px){.slh-tiles,.slh-forest,.slh-tiles.slh-size{grid-template-columns:minmax(0,1fr)}.slh-tiles.slh-ranges{grid-template-columns:repeat(2,minmax(0,1fr))}}
