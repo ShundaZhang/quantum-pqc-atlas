@@ -2,6 +2,7 @@
 from html import escape
 
 from learning_diagrams import figure
+from lesson_figure import figures
 from quantum_depth import disclosure, heading, helpers, link, visual
 
 FIPS = 'https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf'
@@ -80,13 +81,10 @@ def lesson(lang):
     body+=heading(t('1. The digest tells the signer where to go','1. 先读摘要：在哪棵树、用哪个叶？'),'slh-trace')
     body+=p(t('Use 128s throughout this example. Key generation derives the public root from the top XMSS tree only (height 9, 512 leaves). SK.seed derives private WOTS+ and FORS values on demand. SK.prf derives the public randomizer R. PK.seed configures the hash operations; PK.root is the value verification must recover.',
               '以下用 128s 贯穿例子。生成密钥只需算顶层 XMSS 树的根（高度 9、512 个叶）。SK.seed 按需派生 WOTS+ 和 FORS 的秘密值；SK.prf 生成随签名公开的随机化值 R；PK.seed 用于带地址的哈希，PK.root 是验签要重建的根。'))
-    body+=figure(lang,'depth-slh-digest',t('H_msg outputs 30 bytes; three fields do three jobs','H_msg 输出 30 字节，三段各管一件事'),
-        boxes([
-            ('md · 21 B / 168 bits',t('Split into 14 leaf selectors of 12 bits each','切成 14 组 12 位，指定每棵 FORS 树的叶'),'slh-fors-tone'),
-            ('idx_tree · 7 B / 54 bits',t('Select a bottom-layer XMSS tree','选底层的一棵 XMSS 树'),'slh-ht-tone'),
-            ('idx_leaf · 2 B / 9 bits',t('Select a WOTS+ position in that tree','选该树内的一个 WOTS+ 位置'),'slh-path-tone')]),
-        t('The two indices retain their low 54 and 9 bits after big-endian conversion. With the digest, that is 231 used bits in 30 bytes. The verifier recomputes them from R, the public key and the encoded message.',
-          '两个索引按大端整数取低 54 位和低 9 位。连同摘要共使用 231 位，其余是字节对齐留出的位。验签者用 R、公钥和编码后的消息重算这三段。'))
+    body+='<div id="depth-slh-digest">'+figures(lang,('slh-digest-route',
+        t('Read the digest as data plus a route','摘要的两项任务：提供要签的数据，指定从哪里签'),
+        t('For 128s, read 21, 7 and 2 bytes, respectively. Keep the low 54 and 9 bits of the latter two big-endian integers. The 168-bit MD selects one leaf in each of 14 FORS trees; the 63-bit route selects the bottom XMSS tree and the WOTS+ position that authenticates this particular FORS key.',
+          '128s 依次读取 21、7、2 字节，后两个大端整数分别只保留低 54 和低 9 位。168 位 MD 在 14 棵 FORS 树中各选一个叶；63 位路径则定位底层 XMSS 的树和 WOTS+ 位置，由该位置为这一套 FORS 公钥签名。')))+'</div>'
     body+=m('R = PRF_msg(SK.prf, opt_rand, M′)\ndigest = H_msg(R, PK.seed, PK.root, M′)')
     body+=p(t('M′ includes the standard’s mode and context encoding. Hedged signing uses additional fresh randomness; deterministic signing sets opt_rand to PK.seed. Key generation still requires secure randomness in both cases. Neither mode needs an incrementing leaf counter.',
               'M′ 包含标准要求的模式与上下文编码。对冲签名（hedged）引入额外的新鲜随机值；确定性签名把 opt_rand 设为 PK.seed。两种模式在生成密钥时都需要安全随机源，签名时则都不需要递增的叶计数器。'))

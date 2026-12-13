@@ -1,5 +1,6 @@
 """Worked explanations layered onto the existing key/operation reference."""
 from learning_diagrams import svgframe
+from lesson_figure import figures
 from quantum_depth import helpers, heading, visual, link, original_figure, disclosure
 
 def detail(lang, ident):
@@ -148,6 +149,11 @@ def lms_cost(lang):
       (t('Verify normally','验签时'),t('Complete all chains and reconstruct the trusted root with no private cache','不需要私有缓存；补完各链并重建可信根'),'')],
       t('Caching removes online chain iterations, not the message hash, durable state update, I/O or failure handling. Caching only Merkle nodes is a separate, smaller optimization.',
         '缓存省掉在线的链迭代，不省消息哈希、状态持久化、读盘或故障处理。只缓存 Merkle 节点是另一项更小的优化。'))
+    body+=figures(lang,('lmots-cache-boundary',t('A full chain cache crosses the private-key boundary','完整链缓存属于私钥保护范围'),
+        t('A sibling node in a Merkle proof can be public. A chain start, by contrast, lets its holder compute every later value in that chain. A table of all starts for a leaf contains its LM-OTS private values.',
+          'Merkle 证明里的兄弟节点可以公开；但拿到一条链的起点，就能算出该链后面的所有值。某个叶的全部链起点，正是其 LM-OTS 私钥材料。')))
+    body+=p(t('Compare three signers: storing only the seed repeats tree work; storing Merkle nodes removes path recomputation but still derives and advances the chain values; storing the full chain table also removes online chain steps. At h=15, w=4 and n=32, the full chain table alone exceeds 1 GiB. All three still need a crash-safe allocator; losing it is not a cache miss.',
+              '可对照三种实现：只存种子，必要时重算树；缓存 Merkle 节点可以直接取认证路径，但仍需派生链起点并迭代；完整链表还可省掉在线链计算。若 h=15、w=4、n=32，仅完整链表就超过 1 GiB。三种做法都要防止崩溃后重复分配叶；状态丢失不是普通的缓存未命中。'))
     body+=disclosure(t('Cache sizing and security boundary','展开：容量怎么算，缓存该怎么保护？'),
         m('Full chain table: 2ʰ × p × 2ʷ × n bytes\nFull tree values: (2ʰ⁺¹−1) × m bytes\nh=5, n=m=32, w=4, p=67 → 1,097,728 B chains + 2,016 B tree\nh=5, n=m=32, w=8, p=34 → 8,912,896 B chains + 2,016 B tree')+
         p(t('The count includes position 0 and the endpoint for every chain. Position 0 is a private starting value, so a full chain table is signing-key material. Treat it like the signing key, not like a public Merkle path. Protect its confidentiality and integrity, bind it to the correct tree and parameters, and prevent rollback or duplicate allocation of q. Cache-based latency can still vary because of lookups, I/O, and counter persistence.',

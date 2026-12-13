@@ -2,6 +2,7 @@
 from html import escape
 from learning_diagrams import figure, flow, diagram
 from discussion_figures import original_gallery
+from lesson_figure import figures
 
 def helpers(lang):
     from learning_content import translator, p, math, table
@@ -90,6 +91,9 @@ def shor_story(lang, demo):
     body+=heading(t('2. The quantum part: turn the spacing into peaks','2. 量子计算做什么？把间隔变成尖峰'),'shor-fourier')
     body+=p(t('Imagine two registers: x on the left, 2ˣ mod 15 on the right. Hadamard gates prepare many x terms, and a reversible circuit correlates each term with its remainder. If the right register reads 1, the left has only x=0,4,8,… . We use this conditional view to see the pattern; measuring the right register is not required by the algorithm.',
               '把状态分成左右两个寄存器：左边放 x，右边放 2ˣ mod 15。H 门产生多个 x 项，可逆线路把每项与它的余数关联。如果右边测到 1，左边就只剩 x=0、4、8……。用这个条件化视角便于看懂规律，算法不要求实际测右边。'))
+    body+=figures(lang,('shor-interference',t('Why some Fourier outcomes disappear','为什么有些傅里叶测量结果会消失？'),
+        t('The waves are an analogy for adding amplitudes, not oscillating qubits. At output bin c, adjacent surviving inputs x and x+4 differ in angle by −2πc·4/256. At c=64 they point the same way; at c=32 they have opposite signs. Only after addition do we square the result to get a probability.',
+          '波形用来比喻振幅相加，不是量子比特在振动。输出位置 c 上，相邻保留的输入 x 和 x+4 贡献的相位差是 −2πc·4/256。c=64 时方向一致；c=32 时正负相反。先把振幅相加，再取模平方得到概率。')))
     bins=(0,64,128,192)
     comb='<div class="lesson-residues comb" aria-hidden="true">'+''.join(f'<span class="{"lit" if x%4==0 else ""}">{x}</span>' for x in range(16))+'</div>'
     peaks='<div class="depth-spectrum" aria-hidden="true">'+''.join(f'<div><span></span><b>{x}</b><small>¼</small></div>' for x in bins)+'</div>'
@@ -137,9 +141,21 @@ def grover_story(lang,demo):
     body=p(t('Think of a lock: you do not know the combination, but you can test a proposed one. Grover turns that test into a reversible gate, then makes a matching result more likely to be measured. It needs no hidden period.',
              '想象一把密码锁：你不知道密码，但给你一个候选就能试出对不对。Grover 把“试一下”变成可逆线路，再提高测到匹配项的概率。它不需要隐藏的周期。'))
     body+=heading(t('1. A sign flip marks the match; reflection amplifies it','1. 先用负号标记，再用反射放大'))+amplitude_steps(lang)
+    body+=figures(lang,
+        ('grover-nonmatch',t('A nonmatch moves toward zero','不匹配项：向零靠近'),
+         t('The oracle leaves this amplitude at +0.3536. Reflect it across the new mean: 2×0.2652−0.3536 ≈ 0.1768.',
+           'Oracle 不改变这项的振幅 +0.3536。以新平均值为镜面反射：2×0.2652−0.3536 ≈ 0.1768。')),
+        ('grover-match',t('The marked state moves well above the mean','匹配项：跨过平均值，振幅升高'),
+         t('The oracle has already changed +0.3536 to −0.3536. The same reflection gives approximately 0.8839; the probability is its square. The dots are schematic.',
+           'Oracle 已把 +0.3536 改为 −0.3536。同一次反射得到约 0.8839，平方才是测量概率。图中点位是示意，不按比例。')))
+    body+=p(t('There is only one reflection for the whole register, not a separate gate for each candidate. Squaring the sizes gives one term of 25/32 and seven terms of 1/32. If the test marks no states, the uniform state stays uniform; amplification cannot create a solution.',
+              '整个寄存器只做一次反射，不是每个候选各做一次门操作。振幅平方后，一项是 25/32，七项各是 1/32。若测试没有标记任何状态，均匀态就保持均匀，放大步骤不会凭空造出解。'))
     body+=heading(t('2. Why not measure after one round?','2. 一轮已经看出差别，为什么不直接测？'))+p(t(
         'A simulator can display all amplitudes. Real hardware returns only one sampled label. With eight candidates, 78.125% is already good. With a million candidates and one match, one full iteration gives about 9 in a million. The target is more likely than any single wrong answer, but wrong answers together still dominate.',
         '模拟器能把所有振幅画出来，真实硬件一次只给一个抽中的编号。8 个候选时，78.125% 已经很高；100 万个候选只有一个匹配时，完整做一轮也只有约百万分之九。目标比任意一个错误项都容易测到，但所有错误项加在一起仍占绝大多数。'))
+    body+=figures(lang,('grover-measurement',t('One run yields one bit string','运行一次，只读到一个比特串'),
+        t('0101 is an illustrative sample. It is not the target label of the eight-state example. Estimate probabilities by repeating the preparation and circuit; measuring the same collapsed state is not a new sample.',
+          '0101 只是一次采样的示意，不是上面八个候选里的目标编号。要估计概率，需每次重新制备状态并运行线路；重复测量已坍缩的同一状态不算新样本。')))
     body+=demo
     body+=disclosure(t('The rotation explains the square-root speedup','展开：平方根加速从哪里来？'),
         original_gallery(lang,('grover-amplitude-rotation',t('Two reflections make a rotation','两次反射合成一次旋转'),
@@ -159,7 +175,8 @@ def grover_story(lang,demo):
         [t('n-bit hash collision','n 位哈希碰撞'),t('Two different inputs share any digest','两个不同输入摘要相同，不指定摘要'),t('Different task: BHT O(2ⁿ⁄³) with coherent lookup and large storage in its model','另一种任务：BHT 在其模型中需相干查找和大量存储，O(2ⁿ⁄³)')]])
     body+=p(t('An oracle query can contain millions of gates. AES and hash preimages get a square-root query shortcut, not the polynomial-time algorithm that Shor gives for factoring and discrete logs.',
         '一次 Oracle 查询也可能包含数百万个门。AES 密钥搜索和哈希原像得到的是查询次数的平方根加速，和 Shor 对分解、离散对数的多项式时间解法不同。'))
-    return body+'<p class="algorithm-references">'+link(t('AES resource estimate','AES 量子资源估算'),'https://arxiv.org/abs/1512.04965')+' · '+link(t('BHT collision search','BHT 碰撞搜索'),'https://arxiv.org/abs/quant-ph/9705002')+'</p>'
+    suffix='.zh' if lang=='zh' else ''
+    return body+'<p class="algorithm-references">'+link(t('AES resource estimate','AES 量子资源估算'),'https://arxiv.org/abs/1512.04965')+' · '+link(t('BHT collision search','BHT 碰撞搜索'),'https://arxiv.org/abs/quant-ph/9705002')+' · '+link(t('See why a collision is not a fixed target','图解：为什么找碰撞不等于找固定目标'),f'https://shundazhang.github.io/cryptography-basics/hashes{suffix}.html#quantum-hash-goals')+'</p>'
 
 def hardware(lang):
     t,p,m,table=helpers(lang)

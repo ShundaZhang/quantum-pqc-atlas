@@ -50,7 +50,7 @@ for name, page in pages.items():
 
 for base, ids, fig_count in [
     ('quantum-guide', ['gates','hardware','hardware-evidence','hardware-budget','shor-fourier','shor-rsa-ecc','grover-aes-hash','shor-demo','grover-demo'],10),
-    ('pqc-algorithms',['kem-vs-exchange','mlkem-worked','mldsa-worked','slh-trace','slh-fors','slh-hypertree','slh-state','slh-parameters','slh-vs-lms','interface-slh-dsa','falcon-coset','hqc-decoding','lms-walkthrough','lms-cost'],18)
+    ('pqc-algorithms',['kem-vs-exchange','mlkem-worked','mldsa-worked','slh-trace','depth-slh-digest','slh-fors','slh-hypertree','slh-state','slh-parameters','slh-vs-lms','interface-slh-dsa','falcon-coset','hqc-decoding','lms-walkthrough','lms-cost'],17)
 ]:
     en, zh = [pages[base+s+'.html'] for s in ('','.zh')]
     assert set(ids) <= set(en.ids) & set(zh.ids)
@@ -111,6 +111,7 @@ steps = sum(digits) + sum(cs>>n&15 for n in (12,8,4))
 assert steps == 30 and 67*15-steps == 975
 assert 32*67*16*32 == 1_097_728 and 32*34*256*32 == 8_912_896
 assert (2*32-1)*32 == 2_016
+assert 2**15*67*16*32 == 1_124_073_472 > 2**30
 r=32+2
 assert [(r>>j)^1 for j in range(5)] == [35,16,9,5,3]
 assert 4+4+16+32 == 56
