@@ -1,0 +1,11 @@
+/* Hybrid lesson: side-by-side ideas on wide screens, sequential cards on mobile. */
+.hybrid-flow{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin:1rem 0 1.3rem;color:#213949}
+.hybrid-flow>li{min-width:0;border:1px solid #b5cbd2;border-top:3px solid #347288;border-radius:8px;background:#edf6fa;padding:.85rem .9rem;overflow-wrap:anywhere}
+.hybrid-flow>li:nth-child(2){border-top-color:#845522;background:#fbf2e9}
+.hybrid-flow>li:nth-child(3){border-top-color:#437153;background:#edf5ee}
+.hybrid-flow b,.hybrid-flow span{display:block}
+.hybrid-flow span{margin-top:.3rem;font-size:.94rem;line-height:1.55}
+#hybrid .algorithm-table{overflow-wrap:anywhere}
+@media(max-width:690px){.hybrid-flow{grid-template-columns:minmax(0,1fr)}}
+#hybrid .algorithm-table{min-width:520px}
+#hybrid .hybrid-flow,#hybrid .lesson-art-grid{max-width:1120px}

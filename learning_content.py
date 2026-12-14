@@ -89,6 +89,8 @@ def pqc_body(lang):
     body+=table([t('Engineering question','工程问题'),t('What to record','需记录什么')],[(t('Assumptions','安全假设'),t('Lattice, code or hash family; parameter set and current analysis','格、编码或哈希路线；参数组及当前分析')),(t('Implementation','实现'),t('Specification/version, encodings, known-answer tests, randomness, side channels and fault behavior','规范版本、编码、已知答案测试、随机数、侧信道与故障行为')),(t('Protocol','协议'),t('Authentication, transcript binding, hybrid combiner, certificate and message-size compatibility','认证、握手上下文绑定、混合组合器、证书与消息尺寸兼容性')),(t('Operational state','运维状态'),t('For LMS/XMSS: atomic allocation, rollback resistance, remaining leaves, backup and rotation','LMS/XMSS：原子分配、防回滚、剩余叶、备份及轮换'))])
     body+=p(t('Algorithm diversity is a way to avoid placing every dependency on one family; it is not proof that any composition is secure. Use the protocol’s specified combiner and actual standardized interfaces. A mathematically correct teaching formula is not a deployment-ready cryptographic implementation.','算法多样性可避免全部依赖同一路线，但不能证明任意组合都安全。应使用协议规定的组合器和真正的标准化接口。教学公式数学上正确，也不等于可部署的密码实现。'))+refs(lang,'203','204','205','208')
     out.append(section(lang,'comparison','08',t('From mechanisms to an implementation review','从机制理解到实现审查'),body))
+    from hybrid_lesson import hybrid
+    out.append(hybrid(lang))
     return ''.join(out)
 
 def shor_demo(lang):
