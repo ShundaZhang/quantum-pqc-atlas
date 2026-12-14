@@ -14,6 +14,8 @@ def detail(lang, ident):
              t('Alice sends her encapsulation key. Bob returns encapsulation ciphertext C, not the shared secret K; Alice decapsulates with her private key.',
                'Alice 发送封装公钥。Bob 返回封装密文 C，而不是共享秘密 K；Alice 用私钥恢复相同的 K。')))
         body+=p(t('Use a protocol-defined transcript, authentication and key derivation. A hybrid KEM must use the protocol’s specified combiner, not an improvised concatenation or fallback. For signatures, the message is authenticated rather than encrypted.','由具体协议定义会话记录、认证和密钥派生。混合 KEM 要用协议规定的组合方式，不能随意拼接或回退。签名认证的是消息，并不加密消息。'))
+        from site_foundations import contracts
+        body+=contracts(lang)
         body+='<p class="algorithm-references">'+link('NIST SP 800-227', 'https://csrc.nist.gov/pubs/sp/800/227/final')+' · '+link('RFC 9958','https://datatracker.ietf.org/doc/html/rfc9958')+'</p>'
     elif ident=='ml-kem':
         body=heading(t('Worked example: what cancels, what survives','手算例：消掉什么、剩下什么'),'mlkem-worked')

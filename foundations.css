@@ -1,0 +1,22 @@
+/* Small, readable prerequisite diagrams shared across the local lessons. */
+.foundation-lesson{max-width:1120px;padding:clamp(.8rem,2.2vw,1.5rem);margin:1.5rem 0;background:#f9fcfd;border:1px solid #b8c9cd;border-radius:10px;color:#1e3544;min-width:0}
+.foundation-lesson h3,.foundation-lesson p,.foundation-panel p{color:inherit;text-align:start}
+.foundation-lesson h3{margin-top:0}
+.foundation-lesson>p,.foundation-panel>p{font-size:1rem;line-height:1.7;max-width:75ch}
+.foundation-heading[id],.foundation-lesson[id]{scroll-margin-top:65px}
+.foundation-heading{font-size:1.18rem;color:#254d5c;margin:2rem 0 .65rem}
+.foundation-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,148px),1fr));gap:.65rem;margin:1.05rem 0;max-width:900px;color:#223e50}
+.foundation-grid>div,.foundation-node{min-width:0;overflow-wrap:anywhere;padding:.75rem;background:#e9f5f7;border:1px solid #b8cdd5;border-radius:8px}
+.foundation-grid strong,.foundation-grid span,.foundation-node span{display:block;margin-top:.3rem;line-height:1.55}
+.foundation-panel{max-width:900px;padding:1rem;margin:1.2rem 0;background:#f8fbfc;border:1px solid #aabfc9;border-radius:8px;color:#223e50}
+.foundation-panel figcaption{font-size:1rem;color:inherit}
+.foundation-diamond{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:.8rem 0;text-align:center}
+.foundation-node:is(:first-child,:last-child){grid-column:1/-1;justify-self:center;width:min(100%,360px);background:#ddf1e4;border-color:#a4c8b2}
+.foundation-node:nth-child(2)::before,.foundation-node:nth-child(3)::before,.foundation-node:nth-child(4)::before{display:block;color:#356785;line-height:1;margin-bottom:.4rem;content:"↓"}
+.foundation-node:nth-child(2)::before{content:"↙"}.foundation-node:nth-child(3)::before{content:"↘"}
+.foundation-lesson .algorithm-table{min-width:480px;overflow-wrap:anywhere}
+.foundation-lesson .algorithm-table th,.foundation-lesson .algorithm-table td{color:#203645}
+.foundation-lesson .algorithm-table th a,.foundation-lesson .algorithm-references a{color:#206174}
+.foundation-lesson .algorithm-quicklinks a{color:#224e38}
+#measurement-evidence .lesson-art img{max-height:300px;object-fit:contain}
+#bb84 .foundation-lesson h3,#programming .foundation-lesson h3{color:#193849}

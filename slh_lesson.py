@@ -151,6 +151,10 @@ def sizes(lang):
         [(name,str(n),f'{h} / {d} / {h//d}',f'{k} / {a}',str(wots_len(n)),str(c),f'{2*n} / {4*n}',f'{sum(signature_parts(n,h,d,a,k)):,}') for name,n,h,d,a,k,c in PARAMS]))
     body+=p(t('Why is 128f faster to sign but larger? Its 22 selected XMSS trees have height 3 (8 leaves each), versus 7 trees of height 9 (512 leaves each) for 128s. A full-subtree illustration gives 176 versus 3,584 WOTS+ leaf positions. The FORS trees are also shallower. But 22 layers must carry 22 WOTS+ signatures. These are structural counts, not latency measurements or exact hash counts.',
               '为什么 128f 签名更快、签名值反而更大？128f 要走 22 层，但选中的每棵 XMSS 树高度只有 3、共 8 个叶；128s 只走 7 层，每棵却有 512 个叶。按整棵子树规模比较，是 176 个与 3,584 个 WOTS+ 叶位置。128f 的 FORS 树也更浅，但 22 层就要带 22 份 WOTS+ 签名。这里比较的是结构规模，不是实测耗时或精确的哈希调用次数。'))
+    body+=figures(lang,('slh-toy-leaves',
+        t('Eight leaves in one height-3 tree','一棵高 3 的树有八个叶子'),
+        t('Depth 3 means three siblings in an authentication path. This sketch fits one XMSS tree of 128f, not a FORS tree or the entire hypertree.',
+          '高 3 意味着认证路径有 3 个兄弟节点。这张图只对应 128f 的一棵 XMSS 树，不是 FORS 树或整棵超树。')))
     return body
 
 def compare(lang):

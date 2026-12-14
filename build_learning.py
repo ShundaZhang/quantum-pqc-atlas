@@ -4,6 +4,7 @@ from hashlib import sha256
 from pathlib import Path
 import re
 from quantum_depth import gates, hardware
+from site_foundations import add_styles, bb84, insert_before_close, lab_evidence, lattice_ring, output_evidence
 from learning_content import translator,pqc_body,shor_body,grover_body,summary_rows,table,refs,SOURCES
 ROOT=Path(__file__).resolve().parent
 
@@ -37,7 +38,7 @@ def main():
         page=re.sub(r'&(?!#\d+;|#x[0-9a-fA-F]+;|[A-Za-z]+;)', '&amp;',page)
         hybrid_css_hash=sha256((ROOT/'hybrid.css').read_bytes()).hexdigest()[:12]
         page=page.replace('</head>',f'<link rel="stylesheet" href="hybrid.css?v={hybrid_css_hash}"></head>')
-        (ROOT/detail).write_text(original_stylesheet(stylesheet(page)),encoding='utf-8')
+        (ROOT/detail).write_text(add_styles(original_stylesheet(stylesheet(page))),encoding='utf-8')
 
         path=ROOT/guide;s=path.read_text()
         s=replace_section(s,'shor',shor_body(lang));s=replace_section(s,'grover',grover_body(lang))
@@ -51,7 +52,10 @@ def main():
         pos=s.index('</a>',s.index('href="#basics"'))+4
         shortcuts=f'<a href="#gates">{t("Gate circuits","量子门电路")}</a><a href="#hardware">{t("Hardware status","量子硬件现状")}</a>'
         s=s[:pos]+mark('links',shortcuts)+s[pos:]
-        s=original_stylesheet(stylesheet(s))
+        s=insert_before_close(s,'programming','measurement',output_evidence(lang))
+        s=insert_before_close(s,'bb84','sift',bb84(lang))
+        s=insert_before_close(s,'lattice','ring',lattice_ring(lang))
+        s=add_styles(original_stylesheet(stylesheet(s)))
         module_hash=sha256((ROOT/'algorithm-labs.mjs').read_bytes()).hexdigest()[:12]
         module_tag=f'<script type="module" src="algorithm-labs.mjs?v={module_hash}"></script>'
         if re.search(r'<script type="module" src="algorithm-labs\.mjs(?:\?v=[0-9a-f]+)?"></script>',s):
@@ -63,6 +67,7 @@ def main():
         # Fix broken ket characters in the earlier English translation without changing the circuit.
         if not zh:
             for ket in ('q₀q₁','00','01','10','11','0','1'):s=s.replace('|'+ket+'　','|'+ket+'⟩')
+            s=s.replace('certified classic channel','authenticated classical channel').replace('lack of classic channel authentication','lack of classical-channel authentication').replace('Run the same line several times repeatedly and count the number of occurrences of each classic bit string.','Run the same circuit repeatedly and count each classical bit string.')
             s=s.replace('basiss','bases').replace('quick overview of grids and LWE','quick overview of lattices and LWE')
             s=s.replace('This site only provides introductory links; in-depth content on grids, LWE, attacks and parameter selection can be found in separate topics.','This site explains primitive workflows; lattice mathematics, LWE, attacks and parameter selection are explored in the separate lattice atlas.')
         else:s=s.replace('本站只给出入门连接；格、LWE、攻击与参数选择的深入内容见独立专题。','本站详解原语流程；格数学、LWE、攻击与参数选择的深入内容见独立格密码专题。')
@@ -79,6 +84,10 @@ def main():
         s=re.sub(r'&(?!#\d+;|#x[0-9a-fA-F]+;|[A-Za-z]+;)', '&amp;',s)
         path.write_text(s,encoding='utf-8')
 
+        labs=ROOT/href('code-labs',lang)
+        lab_page=insert_before_close(labs.read_text(),'bridge','lab-evidence',lab_evidence(lang))
+        labs.write_text(add_styles(original_stylesheet(stylesheet(lab_page))),encoding='utf-8')
+
         path=ROOT/home;s=path.read_text();s=stylesheet(s)
         cards=[('203','ML-KEM','ml-kem',t('Module-lattice KEM','模格 KEM'),t('KeyGen, encapsulation, implicit rejection and protocol authentication','密钥生成、封装、隐式拒绝与协议认证'),True),('204','ML-DSA','ml-dsa',t('Module-lattice signature','模格签名'),t('Fiat–Shamir, masked response, rejection bounds and hints','Fiat–Shamir、掩码响应、拒绝边界与 hint'),True),('205','SLH-DSA','slh-dsa',t('Stateless hash-based signature','无状态哈希签名'),t('FORS, WOTS+ and a hypertree; no persistent leaf counter','FORS、WOTS+ 与超树；无需持久化叶计数'),True),('fn','FN-DSA / Falcon','fn-dsa',t('NTRU lattice signature','NTRU 格签名'),t('Trapdoor Gaussian sampling; compact signatures, demanding implementation','陷门高斯采样；签名紧凑，实现要求高'),False),('hqc','HQC','hqc',t('Code-based KEM','编码型 KEM'),t('Sparse masks, public error correction and a salted KEM transform','稀疏掩码、公开纠错与加盐 KEM 转换'),False),('208','LMS / XMSS','stateful',t('Stateful hash-based signature','有状态哈希签名'),t('One-time keys, Merkle paths and rollback-resistant signing state','一次性密钥、Merkle 路径与防回滚签名状态'),True)]
         tiles=[]
@@ -92,6 +101,7 @@ def main():
         rows=[[row[0].replace('href="#',f'href="{detail}#'),*row[1:]] for row in rows]
         body+='<div class="algorithm-standard-table">'+table([t('Algorithm','算法'),t('Task','用途'),t('Family','技术路线'),t('Status','标准状态'),t('Mechanism','机制')],rows)+'</div>'
         body+=f'<div class="algorithm-quicklinks"><a href="{guide}#gates">{t("How to read gate circuits","如何读量子门电路")}</a><a href="{guide}#hardware">{t("Quantum hardware status","量子硬件现状")}</a><a href="{detail}#lms-walkthrough">{t("LMS walkthrough","LMS 逐步详解")}</a><a href="{detail}#hybrid">{t("Hybrid PQC and the SIKE case ↗","混合 PQC 与 SIKE 案例 ↗")}</a></div>'
+        body+=f'<div class="algorithm-quicklinks"><a href="{guide}#measurement-evidence">{t("How to read measurement counts ↗","怎样读测量统计 ↗")}</a><a href="{guide}#bb84-bases">{t("BB84 by hand ↗","手算 BB84 ↗")}</a><a href="{detail}#security-games">{t("PQC security games ↗","PQC 安全游戏 ↗")}</a><a href="{detail}#sike-torsion">{t("SIKE: torsion and isogenies ↗","SIKE：挠点与同源映射 ↗")}</a></div>'
         body+=refs(lang,'nist','208')+'<div class="algorithm-quicklinks"><a href="'+detail+'">'+t('Six PQC families in depth ↗','六类 PQC 算法详解 ↗')+'</a><a href="'+guide+'#shor">Shor ↗</a><a href="'+guide+'#grover">Grover ↗</a></div><p>'+t('A KEM establishes a shared secret; a signature authenticates a message. Replacing one does not replace the other. The detailed chapter covers equations, diagrams, size examples and implementation boundaries.','KEM 用于建立共享秘密，签名用于认证消息，二者不能互相替代。详解页包含公式、图解、尺寸例子与实现边界。')+'</p></section>'
         s=replace_section(s,'standards',body)
         navlink=f'<a href="{detail}"><span>↗</span> '+t('PQC algorithm details','PQC 算法详解')+'</a>'

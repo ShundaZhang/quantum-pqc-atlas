@@ -46,3 +46,10 @@ checks the existing small interactive models.
 ## Original discussion figures
 
 The 15 SVGs in `assets/discussion/` reproduce original ChatGPT discussion figures. Both language editions use the same artwork, with localized captions and alt text. Click a figure to open the full SVG. Other site-authored diagrams remain in place where there is no matching original.
+
+## Foundation review — 2026-12-14
+
+- [SIKE case study](pqc-algorithms.html#sike-case) adds torsion, ordinary vs supersingular curves, the legitimate SIDH quotient diagram, and the distinction between endpoint-only and annotated problems.
+- [Quantum guide](quantum-guide.html#measurement-evidence) distinguishes outcomes, amplitudes and shot noise; [the BB84 worksheet](quantum-guide.html#bb84-bases) follows basis matching and testing.
+- [PQC security games](pqc-algorithms.html#security-games) and [experiment checks](code-labs.html#lab-evidence) distinguish functional evidence from a security claim.
+- Both languages include locally served SVGs. Run `python3 -B tests/check_foundations.py` for assets, chapter links and the worked examples. An optional hardware account is not required to read or run the bundled Bell example.

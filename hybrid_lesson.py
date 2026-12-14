@@ -100,17 +100,8 @@ def hybrid(lang):
         ('2025 · NIST IR 8545',t('NIST records the break; HQC is the only fourth-round candidate selected for standardization.','NIST 记录 SIKE 的失效；第四轮最后只选择 HQC 进行标准化。')))
     body += p(t('This was a real hybrid trial, not a design invented after SIKE broke or a NIST approval of SIKE. The initial report put key recovery for SIKEp434 at roughly one hour on one conventional CPU core. That is a historical result for a particular parameter set and implementation, not a speed claim for every system. The problem was with the design’s public information, not with quantum hardware, a stolen key or a TLS configuration.',
                 '这是真实的混合试验，不是 SIKE 出事之后才想到的方案；进入第四轮也不等于通过 NIST 标准。早期报告中，在单个普通 CPU 核上恢复 SIKEp434 的私钥约需一小时。这个数字只描述当时的参数和实现。问题出在设计所公开的信息，不需要量子计算机，也不依赖偷到密钥或配置错误。'))
-    body += '<h4>' + t('Why the endpoint picture left out the most important data','为什么只画“起点和终点”会漏掉关键数据') + '</h4>'
-    body += p(t('An isogeny φ: E → E′ is a structured map between elliptic curves that preserves point addition. In the usual picture, curves are nodes and low-degree isogenies are edges. A SIDH secret specifies a hidden kernel (the points sent to the identity) and therefore a secret map. “Supersingular” is a property of a smooth elliptic curve over a finite field, not a geometric singularity. For instance, in characteristic p its geometric p-torsion is trivial, but torsion of order coprime to p still exists.',
-                '同源映射 φ: E → E′ 是椭圆曲线之间保留点加法的映射。图模型中，曲线是节点，小次数同源映射是边。SIDH 私密量规定了隐藏的核（被送到单位元的点），从而决定了秘密映射。“超奇异”是有限域上光滑椭圆曲线的一项性质，并不是曲线上有尖点或自交。例如，特征为 p 时，超奇异椭圆曲线的几何 p-挠点只有单位元，但与 p 互素阶的挠点仍然存在。'))
-    body += flow(t('Read the real public key, not just the endpoints','读实际公钥，而不只看端点'),
-        (t('Endpoint-only picture','仅看端点的直觉'), 'E → E′'),
-        (t('What SIDH also publishes','SIDH 还公开什么'), 'E′, φ(P), φ(Q)'),
-        (t('Extra mathematical constraint','额外数学约束'), 'φ(aP + bQ) = aφ(P) + bφ(Q)'))
-    body += p(t('Here P and Q are public torsion-basis points for the other party’s subgroup. Publishing their images lets the other party transport its subgroup through φ and complete the legitimate key agreement. Think of these images as two labeled reference points, not two more unlabeled endpoints. Because φ respects addition, the two ordered images reveal how φ acts on the whole subgroup they generate; they do not publish the secret kernel directly.',
-                '这里的 P、Q 是对方所用挠点子群的公开基点。公开二者的像，是为了让对方能把自己的子群通过 φ 搬到目标曲线上，完成合法的密钥协商。可以把它们理解为两个有编号的参照点，而不是两个额外、无标签的端点。由于 φ 保持加法，两点的像暴露了 φ 在它们生成的整个子群上的作用，但并没有直接公布私密核。'),
-        t('Castryck and Decru used the auxiliary point information in a higher-dimensional setting. The intuition is that a two-dimensional abelian surface need not look like a product of two elliptic curves when its polarization (a compatible geometric structure) is taken into account. The extra public data makes a product-versus-nonproduct distinction informative about the hidden map. Without these published images, the bare “find a map between two curves” problem is not the same problem. SIKE’s KEM layer did not keep that underlying SIDH information secret. This is not a result that all isogeny-based constructions are broken.',
-          'Castryck 与 Decru 将这些辅助点信息放到更高维的结构中分析。直觉上，二维阿贝尔曲面考虑其极化（一种相容的几何结构）后，不一定能分解成两条椭圆曲线的乘积。有了额外公开的信息，“是乘积还是非乘积”这种原本看不到的区别，能提供关于隐藏映射的信息。没有这些辅助点像，只给两条曲线来找映射是另一道题。SIKE 在 SIDH 结构外加上 KEM 封装，也无法消除底层已公开的信息。这一结果不表示所有基于同源的方案都被攻破。'))
+    from sike_foundations import sike_math
+    body += sike_math(lang)
     body += sources(lang, ('Cloudflare · CECPQ2b trial','https://blog.cloudflare.com/the-tls-post-quantum-experiment/'),
                     ('NIST · July 2022 selection','https://csrc.nist.gov/News/2022/PQC-candidates-to-be-standardized-and-round-4'),
                     ('IACR · Castryck–Decru research record','https://eprint.iacr.org/2022/975'),

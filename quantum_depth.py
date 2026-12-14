@@ -48,6 +48,10 @@ def gates(lang):
         m('H = (1/√2) [[1, 1], [1, −1]]\nH|0⟩ = |+⟩,  Z|+⟩ = |−⟩,  H|−⟩ = |1⟩\nCNOT |a,b⟩ = |a, a ⊕ b⟩')+p(t(
         'A bra ⟨ψ| is the conjugate transpose of the ket. ⟨φ|ψ⟩ is a scalar overlap; |ψ⟩⟨φ| is an operator. A gate on a closed register is unitary: U† reverses U. In a product of matrices the rightmost acts first. Gates on independent wires combine by tensor product. Measurement is not another unitary gate on that register.',
         '左矢 ⟨ψ| 是右矢的共轭转置；内积 ⟨φ|ψ⟩ 是一个数，外积 |ψ⟩⟨φ| 是一个算符。封闭寄存器上的门是酉变换：U† 可以还原 U。矩阵连乘从最右开始作用；独立线路上的门通过张量积组合。测量不是同一寄存器上的另一个酉门。'))+
+        figures(lang,('controls-cz',
+          t('CZ changes a phase without flipping a bit','CZ 不翻比特，只改相位'),
+          t('CZ is diagonal with entries (1,1,1,−1) in the computational basis. It multiplies the |11⟩ amplitude by −1. The two dots are symmetric: either wire can be called the control.',
+            '在计算基中，CZ 的对角项是 (1,1,1,−1)，只把 |11⟩ 的振幅乘 −1。两个实心点是对称的，叫哪根线“控制端”都可以。')))+
         table([t('Gate','门'),t('Read it as','可以这样记')],[
             ['X / Y / Z',t('X flips the bit; Z flips the relative sign; Y changes the bit and phases','X 翻位；Z 翻相对符号；Y 翻位并改变相位')],
             ['H',t('Mixes the two amplitudes; H twice is identity','把两个振幅加减混合；执行两次回到原态')],
