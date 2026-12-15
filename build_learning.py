@@ -30,7 +30,7 @@ def main():
     for lang in ('en','zh'):
         t=translator(lang);zh=lang=='zh';home=href('index',lang);guide=href('quantum-guide',lang);detail=href('pqc-algorithms',lang)
         langs=''.join(f'<a data-atlas-lang="{code}" href="{href("pqc-algorithms",code)}" '+('aria-current="page"' if code==lang else '')+'>'+label+'</a>' for code,label in [('en','EN'),('zh','中文')])
-        jumps=[('landscape',t('Overview','全景')),('ml-kem','ML-KEM'),('ml-dsa','ML-DSA'),('slh-dsa','SLH-DSA'),('fn-dsa','FN-DSA / Falcon'),('hqc','HQC'),('stateful','LMS / XMSS'),('lms-walkthrough',t('LMS walkthrough','LMS 逐步详解')),('lms-cost',t('LMS performance','LMS 耗时与缓存')),('comparison',t('Implementation review','实现审查')),('hybrid',t('Hybrid PQC & SIKE','混合 PQC 与 SIKE'))]
+        jumps=[('landscape',t('Overview','全景')),('module-lattice',t('Module lattices','模格基础')),('ml-kem','ML-KEM'),('ml-dsa','ML-DSA'),('slh-dsa','SLH-DSA'),('fn-dsa','FN-DSA / Falcon'),('hqc','HQC'),('stateful','LMS / XMSS'),('lms-walkthrough',t('LMS walkthrough','LMS 逐步详解')),('lms-cost',t('LMS performance','LMS 耗时与缓存')),('comparison',t('Implementation review','实现审查')),('hybrid',t('Hybrid PQC & SIKE','混合 PQC 与 SIKE'))]
         page=f'''<!doctype html>
 <html lang="{'zh-CN' if zh else 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10182d"><meta name="description" content="{t('Six PQC algorithm families explained with original diagrams: ML-KEM, ML-DSA, SLH-DSA, Falcon/FN-DSA, HQC, LMS/XMSS; mechanisms, implementation boundaries and standards.','六类 PQC 算法原理与原创图解：ML-KEM、ML-DSA、SLH-DSA、Falcon/FN-DSA、HQC、LMS/XMSS；计算流程、实现边界与标准状态。')}"><title>{t('PQC algorithm details','PQC 算法详解')} · Quantum / PQC Atlas</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="guide.css"><link rel="stylesheet" href="learning.css"><script src="language.js"></script><link rel="stylesheet" href="home-navigation.css"></head>
 <body class="guide-page algorithm-page"><nav id="atlas-langbar" aria-label="{t('Site navigation and language selection','站点导航与语言选择')}"><a class="atlas-home-link" href="https://shundazhang.github.io/{"index.zh.html" if zh else ""}">{t('Personal home','返回个人主页')}</a>{langs}</nav>
@@ -38,6 +38,12 @@ def main():
         page=re.sub(r'&(?!#\d+;|#x[0-9a-fA-F]+;|[A-Za-z]+;)', '&amp;',page)
         hybrid_css_hash=sha256((ROOT/'hybrid.css').read_bytes()).hexdigest()[:12]
         page=page.replace('</head>',f'<link rel="stylesheet" href="hybrid.css?v={hybrid_css_hash}"></head>')
+        for asset,markup in (
+            ('module-math.css','<link rel="stylesheet" href="{}">'),
+            ('module-math.mjs','<script type="module" src="{}"></script>'),
+        ):
+            token=sha256((ROOT/asset).read_bytes()).hexdigest()[:12]
+            page=page.replace('</head>',markup.format(asset+'?v='+token)+'</head>')
         (ROOT/detail).write_text(add_styles(original_stylesheet(stylesheet(page))),encoding='utf-8')
 
         path=ROOT/guide;s=path.read_text()
@@ -102,6 +108,7 @@ def main():
         body+='<div class="algorithm-standard-table">'+table([t('Algorithm','算法'),t('Task','用途'),t('Family','技术路线'),t('Status','标准状态'),t('Mechanism','机制')],rows)+'</div>'
         body+=f'<div class="algorithm-quicklinks"><a href="{guide}#gates">{t("How to read gate circuits","如何读量子门电路")}</a><a href="{guide}#hardware">{t("Quantum hardware status","量子硬件现状")}</a><a href="{detail}#lms-walkthrough">{t("LMS walkthrough","LMS 逐步详解")}</a><a href="{detail}#hybrid">{t("Hybrid PQC and the SIKE case ↗","混合 PQC 与 SIKE 案例 ↗")}</a></div>'
         body+=f'<div class="algorithm-quicklinks"><a href="{guide}#measurement-evidence">{t("How to read measurement counts ↗","怎样读测量统计 ↗")}</a><a href="{guide}#bb84-bases">{t("BB84 by hand ↗","手算 BB84 ↗")}</a><a href="{detail}#security-games">{t("PQC security games ↗","PQC 安全游戏 ↗")}</a><a href="{detail}#sike-torsion">{t("SIKE: torsion and isogenies ↗","SIKE：挠点与同源映射 ↗")}</a></div>'
+        body+=f'<div class="algorithm-quicklinks"><a href="{detail}#module-lattice">{t("The shared math of ML-KEM and ML-DSA ↗","ML-KEM 与 ML-DSA 的共同数学基础 ↗")}</a></div>'
         body+=refs(lang,'nist','208')+'<div class="algorithm-quicklinks"><a href="'+detail+'">'+t('Six PQC families in depth ↗','六类 PQC 算法详解 ↗')+'</a><a href="'+guide+'#shor">Shor ↗</a><a href="'+guide+'#grover">Grover ↗</a></div><p>'+t('A KEM establishes a shared secret; a signature authenticates a message. Replacing one does not replace the other. The detailed chapter covers equations, diagrams, size examples and implementation boundaries.','KEM 用于建立共享秘密，签名用于认证消息，二者不能互相替代。详解页包含公式、图解、尺寸例子与实现边界。')+'</p></section>'
         s=replace_section(s,'standards',body)
         navlink=f'<a href="{detail}"><span>↗</span> '+t('PQC algorithm details','PQC 算法详解')+'</a>'

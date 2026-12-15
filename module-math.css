@@ -1,0 +1,38 @@
+/* Local, responsive visual models for the two module-lattice lessons. */
+.module-lesson{max-width:1120px;margin-block:1.5rem}
+.module-lesson h3[id]{scroll-margin-top:74px;font-size:clamp(1.2rem,2.4vw,1.65rem);line-height:1.35;margin:1.8rem 0 .65rem}
+.module-lesson p{max-width:82ch}
+.module-figure,.module-meter{padding:clamp(.8rem,2.5vw,1.4rem);margin:1.4rem 0;background:#f8fbfc;color:#193a4a;border:1px solid #b4c9ce;border-radius:10px}
+.module-figure figcaption{font-size:1rem;font-weight:750;color:#1c3d50}
+.module-tiles{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:.9rem 0 0}
+.module-tiles li{padding:.75rem;border:1px solid #abc4d8;background:#e9f3fa;border-radius:8px;min-width:0;overflow-wrap:anywhere}
+.module-tiles li:nth-child(2){background:#eaf4ee;border-color:#aac6b3}
+.module-tiles li:nth-child(3){background:#faf2df;border-color:#cfbd99}
+.module-tiles strong,.module-tiles span{display:block}.module-tiles span{margin-top:.3rem;line-height:1.5}
+.module-lesson .algorithm-table{min-width:470px;overflow-wrap:anywhere}
+:is(#art-module-lwe-equation,#art-mlkem-kpke-exchange) img{width:min(100%,470px)}
+.module-track{position:relative;margin-top:.75rem;border:1px solid #7b939f;border-radius:8px}
+.module-slices{display:grid;text-align:center;min-height:52px;border-radius:7px;overflow:hidden;font-size:.8rem}
+.module-track-kem .module-slices{grid-template-columns:8.375fr 83.2fr 8.425fr}
+.module-track-dsa .module-slices{grid-template-columns:53.333fr 46.667fr}
+.module-slices span{display:grid;place-items:center;padding:.2rem;color:#2b4251;background:#f2e7d3;overflow-wrap:anywhere}
+.module-track-kem .module-slices span:not(:nth-child(2)){font-size:0}.module-track-kem .module-slices span:not(:nth-child(2))::before{content:'0';font-size:.84rem}
+.module-slices span:nth-child(2){background:#dfeee5;color:#234c39}
+.module-track-dsa .module-slices span:first-child{background:#dfeee5;color:#234c39}
+.module-track-dsa .module-slices span:nth-child(2){background:#f2e7d3}
+.module-pin{position:absolute;top:-8px;bottom:-5px;left:50%;border-left:2px solid #204e77;transform:translateX(-1px);pointer-events:none}
+.module-track-dsa .module-pin{left:61.667%}
+.module-pin:before{content:"";position:absolute;top:-2px;left:-5px;width:8px;height:8px;border-radius:50%;background:#204e77}
+.module-ends,.module-controls{display:flex;justify-content:space-between;gap:.7rem;align-items:center;font-variant-numeric:tabular-nums}
+.module-ends{margin-top:.35rem;font-size:.86rem}.module-controls{flex-wrap:wrap}
+.module-controls input{flex:1;min-width:120px;accent-color:#25668a}
+.module-controls input:focus-visible{outline:2px solid #204e77;outline-offset:5px}
+.module-result{display:block;margin-top:.65rem;font-weight:750}
+@media(max-width:675px){.module-tiles{grid-template-columns:1fr}}
+.module-matrix{display:grid;width:max-content;max-width:100%;grid-template-columns:repeat(7,auto);gap:clamp(.16rem,1.2vw,.65rem);align-items:center;text-align:center;margin:1.15rem 0}
+.module-matrix b,.module-matrix small{display:block}
+.module-cells{display:grid;gap:2px;margin:.2rem 0}
+.module-cells-3{grid-template-columns:repeat(3,1fr)}
+.module-cells code{display:grid;place-items:center;grid-auto-flow:column;justify-content:center;white-space:nowrap;border-radius:3px;background:#e4eff9;min-width:2.05em;padding:.2em;font-size:.88rem}
+.module-matrix>div:nth-of-type(2) code,.module-matrix>div:nth-of-type(3) code{background:#f8e8d2}
+.module-matrix>div:nth-of-type(4) code{background:#dceee2}

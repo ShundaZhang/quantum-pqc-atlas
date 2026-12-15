@@ -59,6 +59,9 @@ def detail(lang, ident):
         return lms(lang)
     else:
         return ''
+    if ident in ('landscape','ml-kem','ml-dsa'):
+        from module_lattice import basics, kem, dsa
+        body += {'landscape':basics, 'ml-kem':kem, 'ml-dsa':dsa}[ident](lang)
     return '<div class="depth-block">'+body+'</div>'
 
 def lms(lang):
